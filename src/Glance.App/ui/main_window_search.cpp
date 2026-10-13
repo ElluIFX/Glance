@@ -30,8 +30,21 @@ namespace winrt::Glance::App::implementation
             if (const auto self = weak.get()) { self->text_search_timer_.Stop(); self->run_text_search_async(); }
         });
         TextSearchInput().TextChanged([weak](auto&&, auto&&) { if (auto self = weak.get()) self->schedule_text_search(); });
+        const auto update_option_icon = [weak](IInspectable const& sender, auto&&) {
+            if (const auto self = weak.get())
+            {
+                const auto control = sender.as<Controls::Primitives::ToggleButton>();
+                const auto key = checked(control) ? L"SearchOptionActiveIconStyle" : L"SearchOptionIconStyle";
+                control.Content().as<TextBlock>().Style(
+                    self->TextSearchPanel().Resources().Lookup(box_value(key)).as<Style>());
+            }
+        };
         for (auto control : {SearchCaseToggle(), SearchWordToggle(), SearchRegexToggle()})
+        {
+            control.Checked(update_option_icon);
+            control.Unchecked(update_option_icon);
             control.Click([weak](auto&&, auto&&) { if (auto self = weak.get()) self->schedule_text_search(); });
+        }
         JsonSearchScope().SelectedIndex(0);
         JsonSearchScope().SelectionChanged([weak](auto&&, auto&&) { if (auto self = weak.get()) self->schedule_text_search(); });
         SearchPreviousButton().Click([weak](auto&&, auto&&) { if (auto self = weak.get()) self->navigate_text_search(-1); });

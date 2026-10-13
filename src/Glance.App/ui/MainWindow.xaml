@@ -1403,14 +1403,40 @@
             Padding="8" MaxWidth="520" HorizontalAlignment="Right" VerticalAlignment="Top"
             CornerRadius="6" Background="{ThemeResource SolidBackgroundFillColorBaseBrush}"
             BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" Visibility="Collapsed">
+            <Border.Resources>
+                <SolidColorBrush x:Key="ButtonBackground" Color="Transparent" />
+                <SolidColorBrush x:Key="ButtonBackgroundPointerOver" Color="Transparent" />
+                <SolidColorBrush x:Key="ButtonBackgroundPressed" Color="Transparent" />
+                <SolidColorBrush x:Key="ButtonBackgroundDisabled" Color="Transparent" />
+                <SolidColorBrush x:Key="ToggleButtonBackground" Color="Transparent" />
+                <SolidColorBrush x:Key="ToggleButtonBackgroundPointerOver" Color="Transparent" />
+                <SolidColorBrush x:Key="ToggleButtonBackgroundPressed" Color="Transparent" />
+                <SolidColorBrush x:Key="ToggleButtonBackgroundDisabled" Color="Transparent" />
+                <SolidColorBrush x:Key="ToggleButtonBackgroundChecked" Color="Transparent" />
+                <SolidColorBrush x:Key="ToggleButtonBackgroundCheckedPointerOver" Color="Transparent" />
+                <SolidColorBrush x:Key="ToggleButtonBackgroundCheckedPressed" Color="Transparent" />
+                <SolidColorBrush x:Key="ToggleButtonBackgroundCheckedDisabled" Color="Transparent" />
+                <Style x:Key="SearchOptionButtonStyle" TargetType="ToggleButton" BasedOn="{StaticResource IconToggleButtonStyle}">
+                    <Setter Property="Width" Value="30" />
+                    <Setter Property="MinWidth" Value="30" />
+                </Style>
+                <Style x:Key="SearchOptionIconStyle" TargetType="TextBlock">
+                    <Setter Property="Foreground" Value="{ThemeResource TextFillColorPrimaryBrush}" />
+                    <Setter Property="FontWeight" Value="Normal" />
+                </Style>
+                <Style x:Key="SearchOptionActiveIconStyle" TargetType="TextBlock" BasedOn="{StaticResource SearchOptionIconStyle}">
+                    <Setter Property="Foreground" Value="{ThemeResource AccentTextFillColorPrimaryBrush}" />
+                    <Setter Property="FontWeight" Value="Bold" />
+                </Style>
+            </Border.Resources>
             <Grid RowSpacing="6">
                 <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
                 <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                 <TextBox x:Name="TextSearchInput" MinWidth="160" FontSize="13"/>
                 <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="2" Margin="6,0,0,0">
-                    <ToggleButton x:Name="SearchCaseToggle" Width="30" Padding="0" AllowFocusOnInteraction="False"><TextBlock Text="Aa" FontSize="13"/></ToggleButton>
-                    <ToggleButton x:Name="SearchWordToggle" Width="30" Padding="0" AllowFocusOnInteraction="False"><TextBlock Text="ab" TextDecorations="Underline" FontSize="13"/></ToggleButton>
-                    <ToggleButton x:Name="SearchRegexToggle" Width="30" Padding="0" AllowFocusOnInteraction="False"><TextBlock Text=".*" FontFamily="Consolas" FontSize="14"/></ToggleButton>
+                    <ToggleButton x:Name="SearchCaseToggle" Style="{StaticResource SearchOptionButtonStyle}"><TextBlock Text="Aa" FontSize="13" Style="{StaticResource SearchOptionIconStyle}"/></ToggleButton>
+                    <ToggleButton x:Name="SearchWordToggle" Style="{StaticResource SearchOptionButtonStyle}"><TextBlock Text="ab" TextDecorations="Underline" FontSize="13" Style="{StaticResource SearchOptionIconStyle}"/></ToggleButton>
+                    <ToggleButton x:Name="SearchRegexToggle" Style="{StaticResource SearchOptionButtonStyle}"><TextBlock Text=".*" FontFamily="Consolas" FontSize="14" Style="{StaticResource SearchOptionIconStyle}"/></ToggleButton>
                     <Button x:Name="SearchPreviousButton" Style="{StaticResource IconButtonStyle}"><FontIcon FontSize="12" Glyph="&#xE70E;"/></Button>
                     <Button x:Name="SearchNextButton" Style="{StaticResource IconButtonStyle}"><FontIcon FontSize="12" Glyph="&#xE70D;"/></Button>
                     <Button x:Name="SearchCloseButton" Style="{StaticResource IconButtonStyle}"><FontIcon FontSize="12" Glyph="&#xE711;"/></Button>
