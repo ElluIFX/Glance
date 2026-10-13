@@ -113,10 +113,11 @@ namespace
         {
             return false;
         }
-        WICPixelFormatGUID pixel_format = has_alpha
+        const WICPixelFormatGUID source_format = has_alpha
             ? GUID_WICPixelFormat32bppRGBA
             : GUID_WICPixelFormat24bppRGB;
-        if (FAILED(frame->SetPixelFormat(&pixel_format)))
+        WICPixelFormatGUID encoder_format = source_format;
+        if (FAILED(frame->SetPixelFormat(&encoder_format)))
         {
             return false;
         }
@@ -124,7 +125,7 @@ namespace
         if (FAILED(factory->CreateBitmapFromMemory(
                 width,
                 height,
-                pixel_format,
+                source_format,
                 stride,
                 static_cast<UINT>(static_cast<std::uint64_t>(stride) * height),
                 const_cast<std::uint8_t*>(pixels),
