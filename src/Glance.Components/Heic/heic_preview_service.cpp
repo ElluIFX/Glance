@@ -4,8 +4,10 @@
 #include "heic_preview_service.h"
 #include "../Common/image_metadata_sidecar.h"
 
+#include <array>
 #include <atomic>
 #include <filesystem>
+#include <memory>
 #include <mutex>
 #include <string>
 #include <string_view>
@@ -99,6 +101,23 @@ namespace
         return result;
     }
 
+    bool has_jpeg_content(const std::filesystem::path& path) noexcept
+    {
+        const auto file = CreateFileW(
+            path.c_str(), GENERIC_READ,
+            FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE,
+            nullptr, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, nullptr);
+        if (file == INVALID_HANDLE_VALUE)
+        {
+            return false;
+        }
+        const auto file_guard = std::unique_ptr<void, decltype(&CloseHandle)>(file, CloseHandle);
+        std::array<std::uint8_t, 3> header{};
+        DWORD bytes_read{};
+        return ReadFile(file, header.data(), static_cast<DWORD>(header.size()), &bytes_read, nullptr) &&
+            bytes_read == header.size() && header == std::array<std::uint8_t, 3>{ 0xff, 0xd8, 0xff };
+    }
+
     void wait_for_process(HANDLE process) noexcept
     {
         const auto deadline = GetTickCount64() + host_timeout_ms;
@@ -178,6 +197,15 @@ namespace glance::components::heic
                 maximum_dimension == 0 ||
                 maximum_dimension > 8192)
             {
+                return result;
+            }
+
+            if (has_jpeg_content(path))
+            {
+                result.status = PrepareStatus::success;
+                result.kind = PreviewContentKind::image;
+                result.format = PreviewContentFormat::image_file;
+                result.path = path;
                 return result;
             }
 

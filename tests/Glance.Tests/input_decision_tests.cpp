@@ -351,6 +351,28 @@ namespace
             check(api.prepare_preview(
                 preview_path.c_str(), &options, &cancellation, &preview) == PrepareStatus::cancelled &&
                 preview.lease_token == 0, "cancelled preparation creates no preview lease");
+            if (id == L"heic")
+            {
+                const auto jpeg_path = std::filesystem::temp_directory_path() /
+                    (L"GlanceTests-heic-jpeg-" + std::to_wstring(GetCurrentProcessId()) + L".heic");
+                {
+                    std::ofstream output(jpeg_path, std::ios::binary | std::ios::trunc);
+                    constexpr std::array<unsigned char, 3> jpeg_header{ 0xff, 0xd8, 0xff };
+                    output.write(reinterpret_cast<const char*>(jpeg_header.data()), jpeg_header.size());
+                }
+                const auto jpeg_preview = std::make_unique<PreparedPreview>();
+                check(api.prepare_preview(jpeg_path.c_str(), &options, nullptr, jpeg_preview.get()) ==
+                    PrepareStatus::success && jpeg_preview->kind == PreviewContentKind::image &&
+                    jpeg_preview->format == PreviewContentFormat::image_file &&
+                    std::filesystem::path(jpeg_preview->path) == jpeg_path,
+                    "JPEG header with HEIC filename routes to the native image loader");
+                check(jpeg_preview->lease_token == 0 && !progressive->can_refine(jpeg_preview->lease_token),
+                    "JPEG passthrough does not create a converted image lease");
+                api.release_preview(jpeg_preview->lease_token);
+                check(std::filesystem::is_regular_file(jpeg_path), "JPEG preview release preserves the source");
+                std::error_code cleanup_error;
+                std::filesystem::remove(jpeg_path, cleanup_error);
+            }
             std::array<wchar_t, 32768> fixture{};
             if (id == L"avif" && GetEnvironmentVariableW(
                 L"GLANCE_AVIF_TEST_FILE", fixture.data(), static_cast<DWORD>(fixture.size())) != 0)
