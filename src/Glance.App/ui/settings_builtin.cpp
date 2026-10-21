@@ -123,6 +123,7 @@ namespace winrt::Glance::App::implementation
             AutoFitWindowSizeToggle().IsOn(window_preferences_.auto_fit_media);
             PauseAutoFitWhenTopmostToggle().IsOn(window_preferences_.pause_auto_fit_when_topmost);
             PauseAutoFitInGalleryToggle().IsOn(window_preferences_.pause_auto_fit_in_gallery);
+            PauseAutoFitForMultipleFilesToggle().IsOn(window_preferences_.pause_auto_fit_for_multiple_files);
             ShowAfterAutoFitToggle().IsOn(window_preferences_.show_after_auto_fit);
             DynamicAutoFitToggle().IsOn(window_preferences_.dynamic_auto_fit);
             AdaptiveMinimumPercentNumberBox().Value(window_preferences_.adaptive_minimum_percent);

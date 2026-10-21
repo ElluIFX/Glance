@@ -153,6 +153,9 @@
   <data name="PauseAutoFitInGalleryLabel.Text" xml:space="preserve"><value>Pause in gallery mode</value></data>
   <data name="PauseAutoFitInGalleryEnabledDescription.Text" xml:space="preserve"><value>Pause automatic window sizing in gallery mode</value></data>
   <data name="PauseAutoFitInGalleryDisabledDescription.Text" xml:space="preserve"><value>Continue automatic window sizing in gallery mode</value></data>
+  <data name="PauseAutoFitForMultipleFilesLabel.Text" xml:space="preserve"><value>Pause for multiple files</value></data>
+  <data name="PauseAutoFitForMultipleFilesEnabledDescription.Text" xml:space="preserve"><value>Pause automatic window sizing for multiple files</value></data>
+  <data name="PauseAutoFitForMultipleFilesDisabledDescription.Text" xml:space="preserve"><value>Continue automatic window sizing for multiple files</value></data>
   <data name="AutoFitWindowSizeEnabledDescription.Text" xml:space="preserve"><value>Adjust the window size to the preview media dimensions</value></data>
   <data name="AutoFitWindowSizeDisabledDescription.Text" xml:space="preserve"><value>Media window sizes follow the window behavior settings</value></data>
   <data name="ShowAfterAutoFitLabel.Text" xml:space="preserve"><value>Avoid window size flicker</value></data>

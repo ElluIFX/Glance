@@ -334,6 +334,34 @@ namespace winrt::Glance::App::implementation
         }
         {
             glance::app::SettingsItemDefinition definition;
+            definition.id = L"PauseAutoFitForMultipleFilesLabel";
+            definition.parent = L"AdaptiveMediaSizeSectionTitle";
+            definition.name_key = L"PauseAutoFitForMultipleFilesLabel.Text";
+            definition.description = [this] {
+                return glance::app::SettingsText{PauseAutoFitForMultipleFilesToggle().IsOn()
+                                                     ? L"PauseAutoFitForMultipleFilesEnabledDescription.Text"
+                                                     : L"PauseAutoFitForMultipleFilesDisabledDescription.Text",
+                                                 {}};
+            };
+            definition.visible = [this] { return AutoFitWindowSizeToggle().IsOn(); };
+            definition.create_control = [this] {
+                auto control = glance::app::make_settings_toggle();
+                settings_registry_.bind(L"PauseAutoFitForMultipleFilesToggle", control);
+                const auto weak = get_weak();
+                control.Toggled([weak](auto const &sender, auto const &args) {
+                    if (const auto self = weak.get())
+                        self->WindowPreferenceToggle_Toggled(sender, args);
+                });
+                return control;
+            };
+            settings_registry_.bind_factory(L"PauseAutoFitForMultipleFilesToggle", [this] {
+                settings_registry_.item(L"PauseAutoFitForMultipleFilesLabel");
+                return settings_registry_.control(L"PauseAutoFitForMultipleFilesToggle");
+            });
+            settings_registry_.register_item(std::move(definition));
+        }
+        {
+            glance::app::SettingsItemDefinition definition;
             definition.id = L"ShowAfterAutoFitLabel";
             definition.parent = L"AdaptiveMediaSizeSectionTitle";
             definition.name_key = L"ShowAfterAutoFitLabel.Text";
@@ -475,6 +503,7 @@ namespace winrt::Glance::App::implementation
             window_preferences_.auto_fit_media = AutoFitWindowSizeToggle().IsOn();
             window_preferences_.pause_auto_fit_when_topmost = PauseAutoFitWhenTopmostToggle().IsOn();
             window_preferences_.pause_auto_fit_in_gallery = PauseAutoFitInGalleryToggle().IsOn();
+            window_preferences_.pause_auto_fit_for_multiple_files = PauseAutoFitForMultipleFilesToggle().IsOn();
             window_preferences_.show_after_auto_fit = ShowAfterAutoFitToggle().IsOn();
             window_preferences_.dynamic_auto_fit = DynamicAutoFitToggle().IsOn();
             window_preferences_.remember_position = RememberWindowPositionToggle().IsOn();

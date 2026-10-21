@@ -153,6 +153,9 @@
   <data name="PauseAutoFitInGalleryLabel.Text" xml:space="preserve"><value>画廊模式时暂停</value></data>
   <data name="PauseAutoFitInGalleryEnabledDescription.Text" xml:space="preserve"><value>画廊模式期间暂停窗口自适应</value></data>
   <data name="PauseAutoFitInGalleryDisabledDescription.Text" xml:space="preserve"><value>画廊模式期间继续窗口自适应</value></data>
+  <data name="PauseAutoFitForMultipleFilesLabel.Text" xml:space="preserve"><value>多选文件时暂停</value></data>
+  <data name="PauseAutoFitForMultipleFilesEnabledDescription.Text" xml:space="preserve"><value>多选文件时暂停窗口自适应</value></data>
+  <data name="PauseAutoFitForMultipleFilesDisabledDescription.Text" xml:space="preserve"><value>多选文件时继续窗口自适应</value></data>
   <data name="AutoFitWindowSizeEnabledDescription.Text" xml:space="preserve"><value>根据预览媒体尺寸调整窗口大小</value></data>
   <data name="AutoFitWindowSizeDisabledDescription.Text" xml:space="preserve"><value>媒体窗口尺寸受窗口行为选项控制</value></data>
   <data name="ShowAfterAutoFitLabel.Text" xml:space="preserve"><value>避免窗口尺寸闪烁</value></data>

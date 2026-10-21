@@ -2839,9 +2839,10 @@ namespace winrt::Glance::App::implementation
         present_file(current_index_, current_kind);
         if (position_window)
         {
-            const bool awaiting_provider = current_kind_ == glance::app::PreviewKind::component ||
-                (current_kind_ == glance::app::PreviewKind::generic &&
-                 !files_[current_index_].is_cloud_placeholder && !files_[current_index_].path.empty());
+            const bool awaiting_provider = !auto_fit_paused_for_multiple_files() &&
+                (current_kind_ == glance::app::PreviewKind::component ||
+                 (current_kind_ == glance::app::PreviewKind::generic &&
+                  !files_[current_index_].is_cloud_placeholder && !files_[current_index_].path.empty()));
             placement_restore_generation_ = awaiting_provider ? content_generation_ : 0;
             const bool awaiting_size = awaiting_provider || auto_fit_applies();
             if (new_session || !awaiting_size)
@@ -3412,7 +3413,7 @@ namespace winrt::Glance::App::implementation
             return;
         }
         const auto preferences = glance::app::load_window_preferences();
-        const auto memory = glance::app::load_window_placement(window_placement_identity_);
+        const auto memory = glance::app::load_window_placement(current_window_placement_identity());
         const HWND reference_window = source_window_ != nullptr
             ? source_window_
             : GetForegroundWindow();
@@ -3503,7 +3504,7 @@ namespace winrt::Glance::App::implementation
         }
 
         const auto preferences = glance::app::load_window_preferences();
-        if (!preferences.auto_fit_media || !preferences.show_after_auto_fit ||
+        if (!preferences.auto_fit_media || !preferences.show_after_auto_fit || auto_fit_paused_for_multiple_files() ||
             glance::app::auto_fit_ignores_path(preferences, file.path))
         {
             return false;
@@ -3575,11 +3576,24 @@ namespace winrt::Glance::App::implementation
         show_prepared_window();
     }
 
+    bool MainWindow::auto_fit_paused_for_multiple_files() const noexcept
+    {
+        return files_.size() > 1 && glance::app::load_window_preferences().pause_auto_fit_for_multiple_files;
+    }
+
+    glance::app::WindowPlacementIdentity MainWindow::current_window_placement_identity() const
+    {
+        return auto_fit_paused_for_multiple_files()
+            ? glance::app::WindowPlacementIdentity{L"MultipleFiles"}
+            : window_placement_identity_;
+    }
+
     bool MainWindow::auto_fit_applies(bool dynamic_update) const noexcept
     {
         const auto preferences = glance::app::load_window_preferences();
         if (fullscreen_ || (topmost_ && preferences.pause_auto_fit_when_topmost) || user_sized_ || !preferences.auto_fit_media ||
             (preferences.pause_auto_fit_in_gallery && gallery_mode_ != GalleryMode::inactive) ||
+            auto_fit_paused_for_multiple_files() ||
             (dynamic_update && !preferences.dynamic_auto_fit) ||
             (current_index_ < files_.size() &&
                 glance::app::auto_fit_ignores_path(preferences, files_[current_index_].path)))
@@ -3688,7 +3702,7 @@ namespace winrt::Glance::App::implementation
             static_cast<int>(std::lround(content_height * scale)) + vertical_chrome,
             minimum_height,
             maximum_height);
-        const auto memory = glance::app::load_window_placement(window_placement_identity_);
+        const auto memory = glance::app::load_window_placement(current_window_placement_identity());
         const POINT saved_center_offset = preferences.remember_position
             ? memory.center_offset.value_or(POINT{})
             : POINT{};
@@ -3767,7 +3781,7 @@ namespace winrt::Glance::App::implementation
                     MulDiv(window_center_x - monitor_center_x, 96, static_cast<int>(dpi)),
                     MulDiv(window_center_y - monitor_center_y, 96, static_cast<int>(dpi)) };
         }
-        glance::app::save_window_placement(window_placement_identity_, memory);
+        glance::app::save_window_placement(current_window_placement_identity(), memory);
     }
 
     void MainWindow::release_native_preview_surface() noexcept

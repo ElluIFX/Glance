@@ -332,6 +332,8 @@ namespace winrt::Glance::App::implementation
             double height,
             bool dynamic_update = false) noexcept;
         [[nodiscard]] bool auto_fit_applies(bool dynamic_update = false) const noexcept;
+        [[nodiscard]] bool auto_fit_paused_for_multiple_files() const noexcept;
+        [[nodiscard]] glance::app::WindowPlacementIdentity current_window_placement_identity() const;
         void save_current_window_placement() const noexcept;
         void clear_preview_content();
         void release_component_view();

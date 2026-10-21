@@ -238,6 +238,7 @@ namespace winrt::Glance::App::implementation
         Microsoft::UI::Xaml::Controls::ToggleSwitch AutoFitWindowSizeToggle() { return settings_registry_.control(L"AutoFitWindowSizeToggle").as<Microsoft::UI::Xaml::Controls::ToggleSwitch>(); }
         Microsoft::UI::Xaml::Controls::ToggleSwitch PauseAutoFitWhenTopmostToggle() { return settings_registry_.control(L"PauseAutoFitWhenTopmostToggle").as<Microsoft::UI::Xaml::Controls::ToggleSwitch>(); }
         Microsoft::UI::Xaml::Controls::ToggleSwitch PauseAutoFitInGalleryToggle() { return settings_registry_.control(L"PauseAutoFitInGalleryToggle").as<Microsoft::UI::Xaml::Controls::ToggleSwitch>(); }
+        Microsoft::UI::Xaml::Controls::ToggleSwitch PauseAutoFitForMultipleFilesToggle() { return settings_registry_.control(L"PauseAutoFitForMultipleFilesToggle").as<Microsoft::UI::Xaml::Controls::ToggleSwitch>(); }
         Microsoft::UI::Xaml::Controls::ToggleSwitch ShowAfterAutoFitToggle() { return settings_registry_.control(L"ShowAfterAutoFitToggle").as<Microsoft::UI::Xaml::Controls::ToggleSwitch>(); }
         Microsoft::UI::Xaml::Controls::ToggleSwitch DynamicAutoFitToggle() { return settings_registry_.control(L"DynamicAutoFitToggle").as<Microsoft::UI::Xaml::Controls::ToggleSwitch>(); }
         Microsoft::UI::Xaml::Controls::NumberBox AdaptiveMinimumPercentNumberBox() { return settings_registry_.control(L"AdaptiveMinimumPercentNumberBox").as<Microsoft::UI::Xaml::Controls::NumberBox>(); }
