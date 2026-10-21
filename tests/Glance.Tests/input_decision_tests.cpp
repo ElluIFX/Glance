@@ -992,6 +992,7 @@ int run_office_package_tests();
 int run_executable_tests();
 int run_font_tests();
 int run_text_search_tests();
+int run_csv_preview_tests();
 int run_component_metadata_tests();
 int run_access_tests();
 int run_window_memory_tests();
@@ -1008,6 +1009,8 @@ int wmain(int argument_count, wchar_t* arguments[])
     if (argument_count > 1 && std::wstring_view(arguments[1]) == L"--component-metadata-tests") return run_component_metadata_tests();
     if (argument_count == 1 && run_component_metadata_tests() != 0) return 1;
     if (argument_count > 1 && std::wstring_view(arguments[1]) == L"--text-search-tests") return run_text_search_tests();
+    if (argument_count > 1 && std::wstring_view(arguments[1]) == L"--csv-preview-tests") return run_csv_preview_tests();
+    if (argument_count == 1 && run_csv_preview_tests() != 0) return 1;
     if (argument_count == 1 && run_text_search_tests() != 0) return 1;
     if (argument_count > 1 && (std::wstring_view(arguments[1]) == L"--prepare-portable-update" ||
         std::wstring_view(arguments[1]) == L"--prepare-data-migration")) return run_maintenance_command(argument_count, arguments);

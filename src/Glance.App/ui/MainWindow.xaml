@@ -194,8 +194,15 @@
                     </ListView>
                 </Grid>
             </Border>
-            <Border x:Name="FileListResizeHandle" Grid.Column="0" Width="6"
-                HorizontalAlignment="Right" Background="Transparent" Visibility="Collapsed" />
+            <Border x:Name="FileListResizeHandle" Grid.Column="0" Width="16"
+                HorizontalAlignment="Right" Background="Transparent" Visibility="Collapsed">
+                <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center"
+                    Spacing="4" Opacity="0.45" IsHitTestVisible="False">
+                    <Ellipse Width="3" Height="3" Fill="{ThemeResource TextFillColorPrimaryBrush}" />
+                    <Ellipse Width="3" Height="3" Fill="{ThemeResource TextFillColorPrimaryBrush}" />
+                    <Ellipse Width="3" Height="3" Fill="{ThemeResource TextFillColorPrimaryBrush}" />
+                </StackPanel>
+            </Border>
 
             <Grid Grid.Column="1" x:Name="PreviewCanvas">
                 <ScrollViewer
@@ -316,6 +323,15 @@
                 </ScrollViewer>
 
                 <Grid x:Name="TextPanel" Visibility="Collapsed">
+                    <Grid x:Name="CsvTablePanel" Visibility="Collapsed">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                        </Grid.RowDefinitions>
+                        <TextBlock x:Name="CsvStatisticsText" Margin="10,6" FontSize="11"
+                            Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextTrimming="CharacterEllipsis" />
+                        <Grid x:Name="CsvTableHost" Grid.Row="1" />
+                    </Grid>
                     <Grid
                         x:Name="TextEditorHost"
                         Loaded="TextEditorHost_Loaded"
@@ -1195,6 +1211,14 @@
                         Click="MarkdownCodeButton_Click"
                         Content="Code"
                         FontSize="11" />
+                </StackPanel>
+                <StackPanel x:Name="CsvModeButtons" Orientation="Horizontal" Spacing="2" Visibility="Collapsed">
+                    <ToggleButton x:Name="CsvTableButton" Height="24" MinWidth="42" Padding="8,0"
+                        Background="Transparent" BorderBrush="Transparent" BorderThickness="0" FontSize="11"
+                        IsTabStop="False" AllowFocusOnInteraction="False" Click="CsvTableButton_Click" />
+                    <ToggleButton x:Name="CsvRawButton" Height="24" MinWidth="42" Padding="8,0"
+                        Background="Transparent" BorderBrush="Transparent" BorderThickness="0" FontSize="11"
+                        IsTabStop="False" AllowFocusOnInteraction="False" Click="CsvRawButton_Click" />
                 </StackPanel>
                 <StackPanel
                     x:Name="JsonModeButtons"

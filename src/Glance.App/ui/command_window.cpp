@@ -81,7 +81,7 @@ namespace winrt::Glance::App::implementation
         rectangle.SetNamedValue(L"width", JsonValue::CreateNumberValue(bounds.right - bounds.left));
         rectangle.SetNamedValue(L"height", JsonValue::CreateNumberValue(bounds.bottom - bounds.top));
         result.SetNamedValue(L"bounds", rectangle);
-        if (current_kind_ == glance::app::PreviewKind::text && !current_text_json_ && text_editor_)
+        if (current_kind_ == glance::app::PreviewKind::text && !current_text_json_ && !csv_table_mode_ && text_editor_)
         {
             result.SetNamedValue(L"line", JsonValue::CreateNumberValue(static_cast<double>(text_editor_->current_line())));
             result.SetNamedValue(L"line_count", JsonValue::CreateNumberValue(static_cast<double>(text_editor_->line_count())));
@@ -154,7 +154,7 @@ namespace winrt::Glance::App::implementation
         }
         if (command == L"window.line")
         {
-            if (current_kind_ != Kind::text || current_text_json_ || !text_editor_) throw Error(8, "content_type", "Expected a plain text preview");
+            if (current_kind_ != Kind::text || current_text_json_ || csv_table_mode_ || !text_editor_) throw Error(8, "content_type", "Expected a plain text preview");
             if (value < 1 || value > INT32_MAX || std::floor(value) != value) throw Error(2, "invalid_line", "Invalid line number");
             if (value > static_cast<double>(text_editor_->line_count()) ||
                 (value == static_cast<double>(text_editor_->line_count()) && current_text_has_more_))

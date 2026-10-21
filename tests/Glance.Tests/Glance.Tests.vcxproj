@@ -46,6 +46,8 @@
     <ClCompile Include="executable_tests.cpp" />
     <ClCompile Include="font_tests.cpp" />
     <ClCompile Include="text_search_tests.cpp" />
+    <ClCompile Include="csv_preview_tests.cpp" />
+    <ClCompile Include="..\..\src\Glance.App\preview\csv_preview.cpp" />
     <ClCompile Include="component_metadata_tests.cpp" />
     <ClCompile Include="..\..\src\Glance.App\preview\text_search.cpp" />
     <ClCompile Include="..\..\src\Glance.Components\Font\client.cpp" />

@@ -127,6 +127,8 @@ namespace winrt::Glance::App::implementation
         TextSearchPanel().Visibility(Visibility::Collapsed);
         text_search_hits_.clear();
         text_search_json_fields_.clear();
+        csv_search_pending_ = false;
+        update_csv_search_matches();
         if (text_editor_) text_editor_->set_search_matches({});
         for (const auto node : search_expanded_json_nodes_) json_expanded_nodes_.erase(node);
         if (!search_expanded_json_nodes_.empty()) sync_json_projection(false);
@@ -144,9 +146,15 @@ namespace winrt::Glance::App::implementation
     void MainWindow::schedule_text_search(bool content_changed)
     {
         if (TextSearchPanel().Visibility() != Visibility::Visible) return;
+        if (content_changed && csv_table_mode_ && text_search_cancellation_ && !text_search_cancellation_->load())
+        {
+            csv_search_pending_ = true;
+            return;
+        }
+        if (!content_changed) csv_search_pending_ = false;
         if (!content_changed) text_search_query_validated_ = false;
         if (content_changed && text_search_query_validated_ && current_text_has_more_ &&
-            !(current_text_json_ && json_tree_mode_) && !TextSearchInput().Text().empty())
+            !json_tree_mode_ && !csv_table_mode_ && !TextSearchInput().Text().empty())
         {
             update_text_search_status();
             load_next_text_chunk_async(content_generation_);
@@ -155,11 +163,12 @@ namespace winrt::Glance::App::implementation
         if (text_search_cancellation_) text_search_cancellation_->store(true);
         ++text_search_request_;
         text_search_error_ = glance::app::TextSearchError::none;
-        if (!content_changed || !(current_text_json_ && json_tree_mode_ && text_search_query_validated_))
+        if (!content_changed || !((json_tree_mode_ || csv_table_mode_) && text_search_query_validated_))
         {
             text_search_hits_.clear();
             text_search_index_ = 0;
             text_search_json_fields_.clear();
+            update_csv_search_matches();
         }
         if (text_editor_) text_editor_->set_search_matches({});
         text_search_loading_ = !TextSearchInput().Text().empty();
@@ -179,25 +188,30 @@ namespace winrt::Glance::App::implementation
         const auto request = text_search_request_;
         const std::wstring query = TextSearchInput().Text().c_str();
         const bool tree = current_text_json_ && json_tree_mode_;
+        const bool table = current_text_csv_ && csv_table_mode_ && csv_table_;
         const int scope = JsonSearchScope().SelectedIndex();
         const glance::app::TextSearchOptions options{checked(SearchCaseToggle()), checked(SearchWordToggle()), checked(SearchRegexToggle())};
-        text_search_incomplete_ = tree ? !json_parse_complete_ || json_index_truncated_ : current_text_has_more_;
+        text_search_incomplete_ = table ? !csv_parse_complete_ || csv_index_truncated_
+            : tree ? !json_parse_complete_ || json_index_truncated_ : current_text_has_more_;
         if (query.empty()) { text_search_loading_ = false; update_text_search_status(); co_return; }
-        if (!tree && text_loading_) co_return;
-        const bool read_more = !tree && current_text_has_more_;
+        if (!tree && !table && text_loading_) co_return;
+        const bool read_more = !tree && !table && current_text_has_more_;
         auto cancellation = std::make_shared<std::atomic_bool>();
         text_search_cancellation_ = cancellation;
         glance::app::ScintillaTextView::SearchSnapshot snapshot;
         std::vector<glance::app::JsonNode> nodes;
+        glance::app::CsvRows rows;
         try
         {
-            if (tree) nodes = json_nodes_;
+            if (table) rows = csv_table_->rows();
+            else if (tree) nodes = json_nodes_;
             else if (text_editor_ && !read_more) snapshot = text_editor_->search_snapshot();
         }
         catch (...)
         {
             text_search_loading_ = false;
             text_search_error_ = glance::app::TextSearchError::failed;
+            text_search_cancellation_.reset();
             update_text_search_status();
             co_return;
         }
@@ -206,7 +220,22 @@ namespace winrt::Glance::App::implementation
         auto error = glance::app::TextSearchError::none;
         try
         {
-            if (!tree)
+            if (table)
+            {
+                glance::app::TextSearchMatcher matcher(query, options);
+                error = matcher.find_all("", *cancellation).error;
+                for (std::size_t r = 0; r < rows.size() && error == glance::app::TextSearchError::none && !cancellation->load(); ++r)
+                {
+                    for (std::size_t c = 0; c < rows[r]->size(); ++c)
+                    {
+                        auto result = matcher.find_all(to_string(hstring((*rows[r])[c])), *cancellation);
+                        error = result.error;
+                        if (error != glance::app::TextSearchError::none) break;
+                        for (const auto& match : result.matches) hits.push_back({match, r, false, c});
+                    }
+                }
+            }
+            else if (!tree)
             {
                 glance::app::TextSearchMatcher matcher(query, options);
                 auto result = matcher.find_all(snapshot.text, *cancellation);
@@ -223,9 +252,10 @@ namespace winrt::Glance::App::implementation
             }
         }
         catch (...) { error = glance::app::TextSearchError::failed; }
-        try { dispatcher.TryEnqueue([weak, generation, request, tree, read_more, cancellation, hits = std::move(hits), error]() mutable {
+        try { dispatcher.TryEnqueue([weak, generation, request, tree, table, read_more, cancellation, hits = std::move(hits), error]() mutable {
             const auto self = weak.get();
             if (!self || generation != self->content_generation_ || request != self->text_search_request_ || cancellation->load()) return;
+            self->text_search_cancellation_.reset();
             self->text_search_error_ = error;
             if (error != glance::app::TextSearchError::none)
             {
@@ -240,7 +270,7 @@ namespace winrt::Glance::App::implementation
                 return;
             }
             self->text_search_loading_ = false;
-            const auto selected_hit = tree && self->text_search_index_ < self->text_search_hits_.size()
+            const auto selected_hit = (tree || table) && self->text_search_index_ < self->text_search_hits_.size()
                 ? std::optional<SearchHit>(self->text_search_hits_[self->text_search_index_]) : std::nullopt;
             self->text_search_hits_ = std::move(hits);
             self->text_search_index_ = 0;
@@ -248,7 +278,7 @@ namespace winrt::Glance::App::implementation
             if (selected_hit)
             {
                 const auto found = std::find_if(self->text_search_hits_.begin(), self->text_search_hits_.end(), [&](const auto& hit) {
-                    return hit.node_id == selected_hit->node_id && hit.key == selected_hit->key &&
+                    return hit.node_id == selected_hit->node_id && hit.key == selected_hit->key && hit.csv_column == selected_hit->csv_column &&
                         hit.match.start == selected_hit->match.start && hit.match.end == selected_hit->match.end;
                 });
                 if (found != self->text_search_hits_.end())
@@ -257,7 +287,8 @@ namespace winrt::Glance::App::implementation
                     retained_selection = true;
                 }
             }
-            if (tree)
+            if (table) self->update_csv_search_matches();
+            else if (tree)
             {
                 self->text_search_json_fields_.clear();
                 for (const auto& hit : self->text_search_hits_)
@@ -273,6 +304,11 @@ namespace winrt::Glance::App::implementation
             }
             self->update_text_search_status();
             if (!self->text_search_hits_.empty() && !retained_selection) self->navigate_text_search(0);
+            if (table && self->csv_search_pending_)
+            {
+                self->csv_search_pending_ = false;
+                self->schedule_text_search(true);
+            }
         }); } catch (...) {}
     }
 
@@ -282,7 +318,11 @@ namespace winrt::Glance::App::implementation
         if (direction > 0) text_search_index_ = (text_search_index_ + 1) % text_search_hits_.size();
         else if (direction < 0) text_search_index_ = text_search_index_ ? text_search_index_ - 1 : text_search_hits_.size() - 1;
         const auto& hit = text_search_hits_[text_search_index_];
-        if (hit.node_id == glance::app::json_no_parent)
+        if (hit.csv_column != glance::app::json_no_parent && csv_table_)
+        {
+            csv_table_->reveal({hit.node_id, hit.csv_column});
+        }
+        else if (hit.node_id == glance::app::json_no_parent)
         {
             if (text_editor_) text_editor_->reveal_search_match(text_search_index_);
         }
@@ -321,7 +361,7 @@ namespace winrt::Glance::App::implementation
         }
         if (text_search_loading_)
         {
-            TextSearchStatus().Text(current_text_has_more_ && !(current_text_json_ && json_tree_mode_)
+            TextSearchStatus().Text(current_text_has_more_ && !json_tree_mode_ && !csv_table_mode_
                 ? glance::app::localize_format(L"SearchReading", {std::to_wstring(text_source_bytes_read_ / 1024)})
                 : glance::app::localize(L"SearchSearching"));
             return;

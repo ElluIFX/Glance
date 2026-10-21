@@ -568,7 +568,6 @@
   <data name="JsonSearchValues" xml:space="preserve"><value>仅 value</value></data>
   <data name="FileListExpand" xml:space="preserve"><value>展开项目列表</value></data>
   <data name="FileListCollapse" xml:space="preserve"><value>收起项目列表</value></data>
-  <data name="FileListResize" xml:space="preserve"><value>拖动调整项目列表宽度</value></data>
   <data name="GalleryPrevious" xml:space="preserve"><value>上一个项目</value></data>
   <data name="GalleryNext" xml:space="preserve"><value>下一个项目</value></data>
   <data name="GalleryPosition" xml:space="preserve"><value>{0} / {1}</value></data>
@@ -578,4 +577,14 @@
   <data name="AddonMetadataCapabilities" xml:space="preserve"><value>支持格式或能力</value></data>
   <data name="AddonMetadataDependencies" xml:space="preserve"><value>依赖</value></data>
   <data name="AddonMetadataShow" xml:space="preserve"><value>查看附加资料</value></data>
+  <data name="CsvPreviewSectionTitle.Text" xml:space="preserve"><value>CSV 预览</value></data>
+  <data name="CsvDefaultTableLabel.Text" xml:space="preserve"><value>默认预览结构化视图</value></data>
+  <data name="CsvDefaultTableEnabledDescription.Text" xml:space="preserve"><value>以表格方式打开 CSV 文件，可调整列宽和行高</value></data>
+  <data name="CsvDefaultTableDisabledDescription.Text" xml:space="preserve"><value>以原文方式打开 CSV 文件，可通过底栏切换表格视图</value></data>
+  <data name="CsvTableButton" xml:space="preserve"><value>表格</value></data>
+  <data name="CsvStatistics" xml:space="preserve"><value>{0} 行 · {1} 列</value></data>
+  <data name="CsvStatisticsLoading" xml:space="preserve"><value>{0} 行 · {1} 列 · 加载中...</value></data>
+  <data name="CsvStatisticsLimited" xml:space="preserve"><value>{0} 行 · {1} 列 · 部分预览</value></data>
+  <data name="CsvParseFailed" xml:space="preserve"><value>无法解析此 CSV 文件，已切换为原文</value></data>
+  <data name="CsvPreviewLimited" xml:space="preserve"><value>表格预览已达到内存限制，可切换原文继续查看</value></data>
 </root>

@@ -1153,6 +1153,8 @@ namespace winrt::Glance::App::implementation
                 args.GetCurrentPoint(self->FileListResizeHandle()).Properties().IsLeftButtonPressed())
             {
                 self->file_list_resizing_ = self->FileListResizeHandle().CapturePointer(args.Pointer());
+                self->file_list_resize_offset_ = self->FileListColumn().ActualWidth() -
+                    args.GetCurrentPoint(self->PreviewContentHost()).Position().X;
                 args.Handled(true);
             }
         });
@@ -1161,7 +1163,7 @@ namespace winrt::Glance::App::implementation
             {
                 const auto maximum = std::clamp(self->PreviewContentHost().ActualWidth() - 280.0, 160.0, 480.0);
                 self->file_list_preferences_.width = static_cast<std::uint32_t>(std::clamp(
-                    static_cast<double>(args.GetCurrentPoint(self->PreviewContentHost()).Position().X), 160.0, maximum));
+                    args.GetCurrentPoint(self->PreviewContentHost()).Position().X + self->file_list_resize_offset_, 160.0, maximum));
                 self->update_preview_navigation_ui();
                 args.Handled(true);
             }
@@ -1180,9 +1182,8 @@ namespace winrt::Glance::App::implementation
                 glance::app::save_file_list_preferences(self->file_list_preferences_);
             }
         });
-        FileListResizeHandle().PointerEntered([](IInspectable const&, PointerRoutedEventArgs const&) {
-            SetCursor(LoadCursorW(nullptr, IDC_SIZEWE));
-        });
+        FileListResizeHandle().as<IUIElementProtected>().ProtectedCursor(
+            Microsoft::UI::Input::InputSystemCursor::Create(Microsoft::UI::Input::InputSystemCursorShape::SizeWestEast));
         PreviewContentHost().LayoutUpdated([weak](IInspectable const&, IInspectable const&) {
             if (const auto self = weak.get()) self->update_preview_mouse_bounds();
         });
@@ -2049,6 +2050,7 @@ namespace winrt::Glance::App::implementation
             glance::app::localize(L"JsonTreeButton.Content")));
         JsonRawButton().Content(box_value(
             glance::app::localize(L"JsonRawButton.Content")));
+        update_csv_labels();
         JsonExpandAllButton().Content(box_value(
             glance::app::localize(L"JsonExpandAllButton.Content")));
         const std::array depth_buttons{
@@ -3109,13 +3111,13 @@ namespace winrt::Glance::App::implementation
             show_file_list ? (collapsed ? 36.0 : std::min<double>(file_list_preferences_.width, maximum)) : 0.0,
             GridUnitType::Pixel });
         FileListPanel().Visibility(show_file_list ? Visibility::Visible : Visibility::Collapsed);
+        FileListPanel().Padding(Thickness{0.0, 0.0, collapsed ? 0.0 : 12.0, 0.0});
         FileList().Visibility(collapsed ? Visibility::Collapsed : Visibility::Visible);
         FileListCountText().Visibility(collapsed ? Visibility::Collapsed : Visibility::Visible);
         FileListResizeHandle().Visibility(show_file_list && !collapsed ? Visibility::Visible : Visibility::Collapsed);
         FileListToggleIcon().Glyph(collapsed ? L"\xE76C" : L"\xE76B");
         ToolTipService::SetToolTip(FileListToggleButton(), box_value(glance::app::localize(
             collapsed ? L"FileListExpand" : L"FileListCollapse")));
-        ToolTipService::SetToolTip(FileListResizeHandle(), box_value(glance::app::localize(L"FileListResize")));
         FileListCountText().Text(glance::app::localize_format(L"ItemCount", {std::to_wstring(files_.size())}));
     }
 
@@ -3179,6 +3181,7 @@ namespace winrt::Glance::App::implementation
         cancel_archive_icon_load();
         glance::app::cancel_text_preview_read(current_text_reader_);
         reset_json_preview();
+        reset_csv_preview();
         clear_web_view_content();
         active_component_web_preview_.reset();
         exclude_right_click_navigation_ = false;
@@ -4822,6 +4825,7 @@ namespace winrt::Glance::App::implementation
         clear_web_view_content();
         glance::app::cancel_text_preview_read(current_text_reader_);
         reset_json_preview();
+        reset_csv_preview();
         if (!ensure_text_editor())
         {
             set_text_loading(false);
@@ -4844,10 +4848,13 @@ namespace winrt::Glance::App::implementation
         current_text_web_ = web;
         const auto format_path = effective_extension_.empty() ? file.path : L"preview" + effective_extension_;
         current_text_json_ = !markdown && !web && json_preview_path(format_path);
+        current_text_csv_ = !markdown && !web && _wcsicmp(std::filesystem::path(format_path).extension().c_str(), L".csv") == 0;
+        csv_table_available_ = current_text_csv_;
         current_text_json_lines_ = current_text_json_ && json_lines_path(format_path);
         json_tree_available_ = current_text_json_;
         text_preferences_ = glance::app::load_text_preferences();
         json_tree_mode_ = current_text_json_ && text_preferences_.json_default_tree;
+        csv_table_mode_ = current_text_csv_ && text_preferences_.csv_default_table;
         web_preview_available_ =
             (markdown || web) && glance::app::webview_runtime_available();
         if (web_preview_ != nullptr)
@@ -4886,6 +4893,7 @@ namespace winrt::Glance::App::implementation
         {
             set_json_tree_mode(text_preferences_.json_default_tree);
         }
+        if (current_text_csv_) set_csv_table_mode(text_preferences_.csv_default_table);
         if (web_preview_available_)
         {
             if (web_preview_ != nullptr)
@@ -4925,6 +4933,7 @@ namespace winrt::Glance::App::implementation
                 content_generation_,
                 current_text_encoding_);
         }
+        if (current_text_csv_) start_csv_preview(file.path, content_generation_, current_text_encoding_);
         load_text_async(file.path, markdown, web, content_generation_, current_text_encoding_);
     }
 
@@ -4942,7 +4951,7 @@ namespace winrt::Glance::App::implementation
         current_text_reader_.reset();
         const auto lifetime = get_strong();
         const auto dispatcher = DispatcherQueue();
-        const bool monitor = text_monitor_enabled_ && !markdown && !web && !current_text_json_;
+        const bool monitor = text_monitor_enabled_ && !markdown && !web && !current_text_json_ && !current_text_csv_;
         text_reader_monitored_ = monitor;
         co_await resume_background();
         const auto initial_bytes = markdown
@@ -7494,7 +7503,7 @@ namespace winrt::Glance::App::implementation
             return;
         }
         if (!visible_ || !text_monitor_enabled_ ||
-            current_kind_ != glance::app::PreviewKind::text || current_text_json_ ||
+            current_kind_ != glance::app::PreviewKind::text || current_text_json_ || current_text_csv_ ||
             current_text_path_.empty() || text_chunk_loading_)
         {
             return;
@@ -7517,7 +7526,7 @@ namespace winrt::Glance::App::implementation
     fire_and_forget MainWindow::refresh_monitored_text_async()
     {
         if (text_chunk_loading_ || !visible_ || (!text_monitor_enabled_ && !text_refresh_requested_) ||
-            current_kind_ != glance::app::PreviewKind::text || current_text_json_ ||
+            current_kind_ != glance::app::PreviewKind::text || current_text_json_ || current_text_csv_ ||
             current_text_path_.empty())
         {
             co_return;
@@ -8550,7 +8559,7 @@ namespace winrt::Glance::App::implementation
         text_loading_ = loading;
         TextLoadingText().Text(loading ? glance::app::localize(L"Loading") : L"");
         TextLoadingOverlay().Visibility(
-            loading && !json_tree_mode_
+            loading && !json_tree_mode_ && !csv_table_mode_
                 ? Visibility::Visible
                 : Visibility::Collapsed);
         update_text_editor_visibility();
@@ -8732,6 +8741,7 @@ namespace winrt::Glance::App::implementation
             !text_loading_ &&
             !markdown_preview_ &&
             !json_tree_mode_ &&
+            !csv_table_mode_ &&
             TextPanel().Visibility() == Visibility::Visible;
         text_editor_->set_visible(code_visible);
         if (!code_visible) TextSelectionCopyButton().Visibility(Visibility::Collapsed);
@@ -8747,6 +8757,7 @@ namespace winrt::Glance::App::implementation
         const auto previous = text_preferences_;
         text_preferences_ = glance::app::load_text_preferences();
         line_numbers_visible_ = text_preferences_.line_numbers;
+        if (csv_table_) csv_table_->set_preferences(text_preferences_);
         syntax_highlighting_ = text_preferences_.syntax_highlighting;
         word_wrap_ = text_preferences_.word_wrap;
         SyntaxHighlightButton().IsChecked(syntax_highlighting_);
@@ -8762,6 +8773,7 @@ namespace winrt::Glance::App::implementation
 
     void MainWindow::apply_text_font_metrics()
     {
+        if (csv_table_) csv_table_->set_preferences(text_preferences_);
         if (text_editor_ != nullptr)
         {
             text_editor_->set_preferences(
@@ -8804,7 +8816,7 @@ namespace winrt::Glance::App::implementation
 
     void MainWindow::ensure_text_viewport_filled()
     {
-        if (text_chunk_loading_ ||
+        if (csv_table_mode_ || text_chunk_loading_ ||
             !current_text_has_more_ ||
             current_text_reader_ == nullptr ||
             text_editor_ == nullptr ||
@@ -8852,18 +8864,18 @@ namespace winrt::Glance::App::implementation
             text && !component_web ? Visibility::Visible : Visibility::Collapsed);
         TextFindButton().Visibility(TextStatusControls().Visibility());
         LineNumbersButton().Visibility(
-            text && !component_web && (!current_text_json_ || !json_tree_mode_)
+            text && !component_web && !json_tree_mode_ && !csv_table_mode_
                 ? Visibility::Visible
                 : Visibility::Collapsed);
         SyntaxHighlightButton().Visibility(
-            text && !component_web && (!current_text_json_ || !json_tree_mode_)
+            text && !component_web && !json_tree_mode_ && !csv_table_mode_
                 ? Visibility::Visible
                 : Visibility::Collapsed);
         TextMonitorButton().Visibility(
-            kind == glance::app::PreviewKind::text && !current_text_json_
+            kind == glance::app::PreviewKind::text && !current_text_json_ && !current_text_csv_
                 ? Visibility::Visible : Visibility::Collapsed);
         WordWrapButton().Visibility(
-            text && !component_web && (!current_text_json_ || !json_tree_mode_)
+            text && !component_web && !json_tree_mode_ && !csv_table_mode_
                 ? Visibility::Visible
                 : Visibility::Collapsed);
         if (kind != glance::app::PreviewKind::generic)
@@ -8902,6 +8914,7 @@ namespace winrt::Glance::App::implementation
         if (!text)
         {
             reset_json_preview();
+            reset_csv_preview();
             clear_web_view_content();
         }
         update_text_editor_visibility();
@@ -10366,12 +10379,13 @@ namespace winrt::Glance::App::implementation
             current_kind_ == glance::app::PreviewKind::web &&
             active_component_web_preview_ != nullptr;
         const auto raw_visibility =
-            text && !component_web && (!current_text_json_ || !json_tree_mode_)
+            text && !component_web && !json_tree_mode_ && !csv_table_mode_
                 ? Visibility::Visible
                 : Visibility::Collapsed;
         LineNumbersButton().Visibility(raw_visibility);
         SyntaxHighlightButton().Visibility(raw_visibility);
         WordWrapButton().Visibility(raw_visibility);
+        CsvModeButtons().Visibility(current_text_csv_ ? Visibility::Visible : Visibility::Collapsed);
         JsonModeButtons().Visibility(
             current_text_json_ ? Visibility::Visible : Visibility::Collapsed);
     }
@@ -10556,6 +10570,7 @@ namespace winrt::Glance::App::implementation
                 generation,
                 current_text_encoding_);
         }
+        if (current_text_csv_) start_csv_preview(current_text_path_, generation, current_text_encoding_);
         load_text_async(
             current_text_path_,
             current_text_markdown_,

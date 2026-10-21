@@ -568,7 +568,6 @@
   <data name="JsonSearchValues" xml:space="preserve"><value>Values</value></data>
   <data name="FileListExpand" xml:space="preserve"><value>Expand item list</value></data>
   <data name="FileListCollapse" xml:space="preserve"><value>Collapse item list</value></data>
-  <data name="FileListResize" xml:space="preserve"><value>Drag to resize item list</value></data>
   <data name="GalleryPrevious" xml:space="preserve"><value>Previous item</value></data>
   <data name="GalleryNext" xml:space="preserve"><value>Next item</value></data>
   <data name="GalleryPosition" xml:space="preserve"><value>{0} / {1}</value></data>
@@ -578,4 +577,14 @@
   <data name="AddonMetadataCapabilities" xml:space="preserve"><value>Supported formats or capabilities</value></data>
   <data name="AddonMetadataDependencies" xml:space="preserve"><value>Dependencies</value></data>
   <data name="AddonMetadataShow" xml:space="preserve"><value>View add-on information</value></data>
+  <data name="CsvPreviewSectionTitle.Text" xml:space="preserve"><value>CSV preview</value></data>
+  <data name="CsvDefaultTableLabel.Text" xml:space="preserve"><value>Show structured view by default</value></data>
+  <data name="CsvDefaultTableEnabledDescription.Text" xml:space="preserve"><value>Open CSV files as tables with resizable columns and rows</value></data>
+  <data name="CsvDefaultTableDisabledDescription.Text" xml:space="preserve"><value>Open CSV files as text, with the table view available in the status bar</value></data>
+  <data name="CsvTableButton" xml:space="preserve"><value>Table</value></data>
+  <data name="CsvStatistics" xml:space="preserve"><value>{0} rows · {1} columns</value></data>
+  <data name="CsvStatisticsLoading" xml:space="preserve"><value>{0} rows · {1} columns · Loading...</value></data>
+  <data name="CsvStatisticsLimited" xml:space="preserve"><value>{0} rows · {1} columns · Partial preview</value></data>
+  <data name="CsvParseFailed" xml:space="preserve"><value>Unable to parse this CSV file, showing raw text</value></data>
+  <data name="CsvPreviewLimited" xml:space="preserve"><value>Table preview reached its memory limit; the raw view remains available</value></data>
 </root>

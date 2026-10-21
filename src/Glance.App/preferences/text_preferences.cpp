@@ -23,6 +23,7 @@ namespace
         { L"TextPreview/MarkdownFontSize", L"integer", L"16", 8, 48, L"", L"immediate" },
         { L"TextPreview/MarkdownStyle", L"integer", L"0", 0, 6, L"", L"immediate" },
         { L"TextPreview/JsonDefaultTree", L"boolean", L"1", 0, 1, L"", L"next_preview" },
+        { L"TextPreview/CsvDefaultTable", L"boolean", L"1", 0, 1, L"", L"next_preview" },
     };
     constexpr wchar_t registry_path[] = L"Software\\Glance\\TextPreview";
 
@@ -116,6 +117,7 @@ namespace glance::app
         result.line_numbers = read_dword(L"LineNumbers", 1) != 0;
         result.markdown_default_preview = read_dword(L"MarkdownDefaultPreview", 1) != 0;
         result.json_default_tree = read_dword(L"JsonDefaultTree", 1) != 0;
+        result.csv_default_table = read_dword(L"CsvDefaultTable", 1) != 0;
         result.markdown_font_size = std::clamp(static_cast<double>(read_dword(L"MarkdownFontSize", 16)), 8.0, 48.0);
         result.markdown_style = std::min<DWORD>(read_dword(L"MarkdownStyle", 0), 6);
         size = sizeof(font_family);
@@ -143,6 +145,7 @@ namespace glance::app
         };
         write(L"MarkdownDefaultPreview", preferences.markdown_default_preview);
         write(L"JsonDefaultTree", preferences.json_default_tree);
+        write(L"CsvDefaultTable", preferences.csv_default_table);
         write(L"MarkdownFontSize", static_cast<DWORD>(std::clamp(preferences.markdown_font_size, 8.0, 48.0)));
         write(L"MarkdownStyle", std::min<std::uint32_t>(preferences.markdown_style, 6));
         key.set(L"MarkdownFontFamily", REG_SZ, reinterpret_cast<const BYTE*>(preferences.markdown_font_family.c_str()), static_cast<DWORD>((preferences.markdown_font_family.size() + 1) * sizeof(wchar_t)));

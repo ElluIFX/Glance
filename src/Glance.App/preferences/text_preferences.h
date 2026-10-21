@@ -41,6 +41,7 @@ namespace glance::app
         double markdown_font_size{ 16.0 };
         std::uint32_t markdown_style{};
         bool json_default_tree{ true };
+        bool csv_default_table{ true };
     };
 
     [[nodiscard]] TextPreferences load_text_preferences();

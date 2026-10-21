@@ -190,6 +190,7 @@ namespace winrt::Glance::App::implementation
             MarkdownStyleComboBox().SelectedIndex(static_cast<int>(text_preferences_.markdown_style));
             MarkdownDefaultPreviewToggle().IsOn(text_preferences_.markdown_default_preview);
             JsonDefaultTreeToggle().IsOn(text_preferences_.json_default_tree);
+            CsvDefaultTableToggle().IsOn(text_preferences_.csv_default_table);
             FontSizeNumberBox().Value(text_preferences_.font_size);
             SyntaxHighlightingToggle().IsOn(text_preferences_.syntax_highlighting);
             SyntaxThemeComboBox().SelectedIndex(static_cast<int>(text_preferences_.syntax_theme));

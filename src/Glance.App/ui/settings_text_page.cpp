@@ -353,6 +353,31 @@ namespace winrt::Glance::App::implementation
             });
             settings_registry_.register_item(std::move(definition));
         }
+        settings_registry_.register_section({L"CsvPreviewSectionTitle", L"text", L"CsvPreviewSectionTitle.Text", {}});
+        {
+            glance::app::SettingsItemDefinition definition;
+            definition.id = L"CsvDefaultTableLabel";
+            definition.parent = L"CsvPreviewSectionTitle";
+            definition.name_key = L"CsvDefaultTableLabel.Text";
+            definition.description = [this] {
+                return glance::app::SettingsText{CsvDefaultTableToggle().IsOn()
+                    ? L"CsvDefaultTableEnabledDescription.Text" : L"CsvDefaultTableDisabledDescription.Text", {}};
+            };
+            definition.create_control = [this] {
+                auto control = glance::app::make_settings_toggle();
+                settings_registry_.bind(L"CsvDefaultTableToggle", control);
+                const auto weak = get_weak();
+                control.Toggled([weak](auto const& sender, auto const& args) {
+                    if (const auto self = weak.get()) self->TextPreferenceToggle_Toggled(sender, args);
+                });
+                return control;
+            };
+            settings_registry_.bind_factory(L"CsvDefaultTableToggle", [this] {
+                settings_registry_.item(L"CsvDefaultTableLabel");
+                return settings_registry_.control(L"CsvDefaultTableToggle");
+            });
+            settings_registry_.register_item(std::move(definition));
+        }
     }
 
     void SettingsWindow::save_text_preferences()
@@ -380,6 +405,7 @@ namespace winrt::Glance::App::implementation
         text_preferences_.word_wrap = WordWrapToggle().IsOn();
         text_preferences_.markdown_default_preview = MarkdownDefaultPreviewToggle().IsOn();
         text_preferences_.json_default_tree = JsonDefaultTreeToggle().IsOn();
+        text_preferences_.csv_default_table = CsvDefaultTableToggle().IsOn();
         if (MarkdownFontComboBox().SelectedItem())
             text_preferences_.markdown_font_family = unbox_value<hstring>(MarkdownFontComboBox().SelectedItem());
         if (std::isfinite(MarkdownSizeNumberBox().Value()))

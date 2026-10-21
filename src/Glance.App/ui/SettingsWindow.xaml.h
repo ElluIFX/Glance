@@ -263,6 +263,7 @@ namespace winrt::Glance::App::implementation
         Microsoft::UI::Xaml::Controls::NumberBox MarkdownSizeNumberBox() { return settings_registry_.control(L"MarkdownSizeNumberBox").as<Microsoft::UI::Xaml::Controls::NumberBox>(); }
         Microsoft::UI::Xaml::Controls::ComboBox MarkdownStyleComboBox() { return settings_registry_.control(L"MarkdownStyleComboBox").as<Microsoft::UI::Xaml::Controls::ComboBox>(); }
         Microsoft::UI::Xaml::Controls::ToggleSwitch JsonDefaultTreeToggle() { return settings_registry_.control(L"JsonDefaultTreeToggle").as<Microsoft::UI::Xaml::Controls::ToggleSwitch>(); }
+        Microsoft::UI::Xaml::Controls::ToggleSwitch CsvDefaultTableToggle() { return settings_registry_.control(L"CsvDefaultTableToggle").as<Microsoft::UI::Xaml::Controls::ToggleSwitch>(); }
         Microsoft::UI::Xaml::Controls::NumberBox DefaultAudioVolumeNumberBox() { return settings_registry_.control(L"DefaultAudioVolumeNumberBox").as<Microsoft::UI::Xaml::Controls::NumberBox>(); }
         Microsoft::UI::Xaml::Controls::NumberBox DefaultVideoVolumeNumberBox() { return settings_registry_.control(L"DefaultVideoVolumeNumberBox").as<Microsoft::UI::Xaml::Controls::NumberBox>(); }
         Microsoft::UI::Xaml::Controls::ToggleSwitch AutoplayAudioToggle() { return settings_registry_.control(L"AutoplayAudioToggle").as<Microsoft::UI::Xaml::Controls::ToggleSwitch>(); }

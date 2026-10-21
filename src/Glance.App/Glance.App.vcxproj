@@ -65,6 +65,8 @@
     <ClInclude Include="preferences\folder_preview_preferences.h" />
     <ClInclude Include="preview\generic_file_info.h" />
     <ClInclude Include="preview\json_preview.h" />
+    <ClInclude Include="preview\csv_preview.h" />
+    <ClInclude Include="preview\csv_table_view.h" />
     <ClInclude Include="preferences\generic_preview_preferences.h" />
     <ClInclude Include="preferences\appearance_preferences.h" />
     <ClInclude Include="preview\image_metadata_provider.h" />
@@ -125,6 +127,8 @@
     <ClCompile Include="preferences\folder_preview_preferences.cpp" />
     <ClCompile Include="preview\generic_file_info.cpp" />
     <ClCompile Include="preview\json_preview.cpp" />
+    <ClCompile Include="preview\csv_preview.cpp" />
+    <ClCompile Include="preview\csv_table_view.cpp" />
     <ClCompile Include="preferences\generic_preview_preferences.cpp" />
     <ClCompile Include="preferences\appearance_preferences.cpp" />
     <ClCompile Include="preview\image_metadata_provider.cpp" />
@@ -142,6 +146,7 @@
     <ClCompile Include="App.xaml.cpp"><DependentUpon>App.xaml</DependentUpon></ClCompile>
     <ClCompile Include="ui\MainWindow.xaml.cpp"><DependentUpon>MainWindow.xaml</DependentUpon></ClCompile>
     <ClCompile Include="ui\main_window_search.cpp" />
+    <ClCompile Include="ui\main_window_csv.cpp" />
     <ClCompile Include="ui\main_window_gallery.cpp" />
     <ClCompile Include="ui\SettingsWindow.xaml.cpp"><DependentUpon>SettingsWindow.xaml</DependentUpon></ClCompile>
     <ClCompile Include="ui\settings_registry.cpp" />

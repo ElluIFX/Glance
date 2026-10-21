@@ -9,6 +9,7 @@
 #include "generic_preview_preferences.h"
 #include "generic_file_info.h"
 #include "json_preview.h"
+#include "csv_table_view.h"
 #include "media_preview_preferences.h"
 #include "native_preview_surface.h"
 #include "software_media_source.h"
@@ -102,6 +103,8 @@ namespace winrt::Glance::App::implementation
         void MarkdownCodeButton_Click(IInspectable const&, Microsoft::UI::Xaml::RoutedEventArgs const&);
         void JsonTreeButton_Click(IInspectable const&, Microsoft::UI::Xaml::RoutedEventArgs const&);
         void JsonRawButton_Click(IInspectable const&, Microsoft::UI::Xaml::RoutedEventArgs const&);
+        void CsvTableButton_Click(IInspectable const&, Microsoft::UI::Xaml::RoutedEventArgs const&);
+        void CsvRawButton_Click(IInspectable const&, Microsoft::UI::Xaml::RoutedEventArgs const&);
         void JsonDepthButton_Click(IInspectable const&, Microsoft::UI::Xaml::RoutedEventArgs const&);
         void JsonTreeList_ItemClick(
             IInspectable const&,
@@ -442,6 +445,12 @@ namespace winrt::Glance::App::implementation
             std::uint64_t generation);
         void set_json_tree_mode(bool tree);
         void reset_json_preview() noexcept;
+        void start_csv_preview(const std::wstring& path, std::uint64_t generation, glance::app::TextEncoding encoding);
+        winrt::fire_and_forget parse_csv_batch_async(std::shared_ptr<glance::app::CsvPreviewParser> parser, std::uint64_t generation);
+        void set_csv_table_mode(bool table);
+        void reset_csv_preview() noexcept;
+        void update_csv_labels(bool language_changed = true);
+        void update_csv_search_matches();
         void sync_json_projection(bool animate_insertions = false);
         void append_json_projection(
             std::size_t node_id,
@@ -745,6 +754,7 @@ namespace winrt::Glance::App::implementation
         glance::app::FileListPreferences file_list_preferences_;
         bool file_list_collapsed_{};
         bool file_list_resizing_{};
+        double file_list_resize_offset_{};
         std::uint32_t current_index_{};
         std::uint32_t source_kind_{};
         HWND source_window_{};
@@ -786,6 +796,15 @@ namespace winrt::Glance::App::implementation
         bool markdown_preview_{};
         std::uint64_t markdown_render_generation_{};
         bool current_text_json_{};
+        bool current_text_csv_{};
+        bool csv_table_mode_{};
+        bool csv_table_available_{};
+        bool csv_parse_complete_{};
+        bool csv_index_truncated_{};
+        bool csv_search_pending_{};
+        std::size_t csv_columns_{};
+        std::shared_ptr<glance::app::CsvPreviewParser> csv_parser_;
+        std::unique_ptr<glance::app::CsvTableView> csv_table_;
         bool current_text_json_lines_{};
         bool json_tree_mode_{};
         bool json_tree_available_{};
@@ -940,6 +959,7 @@ namespace winrt::Glance::App::implementation
             glance::app::TextSearchMatch match;
             std::size_t node_id{glance::app::json_no_parent};
             bool key{};
+            std::size_t csv_column{glance::app::json_no_parent};
         };
         Microsoft::UI::Xaml::DispatcherTimer text_search_timer_{nullptr};
         std::shared_ptr<std::atomic_bool> text_search_cancellation_;
