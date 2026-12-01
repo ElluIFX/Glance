@@ -21,7 +21,7 @@ namespace glance::app::dependencies
             {L"swscale", api::EntryKind::library, L"bin/swscale-9.dll"}};
         const api::Declaration declaration{
             .id = L"ffmpeg", .version = L"8.1.2", .display_name = L"FFmpeg",
-            .url = L"https://www.gyan.dev/ffmpeg/builds/packages/ffmpeg-8.1.2-full_build-shared.7z",
+            .url = L"https://github.com/GyanD/codexffmpeg/releases/download/8.1.2/ffmpeg-8.1.2-full_build-shared.7z",
             .archive_name = L"ffmpeg-8.1.2-full_build-shared.7z",
             .sha256 = L"cba748035c21ce1431d0823c7a3a711f38616f89f87a265dceddf9b7f6749d2d",
             .archive_size = 59459100, .files = files, .file_count = static_cast<std::uint32_t>(std::size(files)),

@@ -1,5 +1,6 @@
 #include "network_service.h"
 #include "../../version.h"
+#include "glance/contracts/diagnostics.h"
 
 #include <windows.h>
 #include <bcrypt.h>
@@ -307,6 +308,11 @@ namespace glance::core
                 resource_path.append(components.lpszExtraInfo, components.dwExtraInfoLength);
             }
 
+            const auto network_failure = [&request](std::wstring_view error_type, DWORD code) {
+                contracts::log_event(L"Download failed for " + request.destination_path.filename().wstring() +
+                    L": " + std::wstring(error_type) + L" " + std::to_wstring(code) + L".");
+                return contracts::NetworkDownloadResult{ contracts::NetworkDownloadStatus::network_error, {} };
+            };
             InternetHandle session(WinHttpOpen(
                 L"Glance/" GLANCE_VERSION_WSTRING,
                 WINHTTP_ACCESS_TYPE_AUTOMATIC_PROXY,
@@ -315,7 +321,7 @@ namespace glance::core
                 0));
             if (!session || !WinHttpSetTimeouts(session.get(), 5000, 5000, 5000, 8000))
             {
-                return { glance::contracts::NetworkDownloadStatus::network_error, {} };
+                return network_failure(L"WinHTTP error", GetLastError());
             }
             InternetHandle connection(
                 WinHttpConnect(session.get(), host.c_str(), components.nPort, 0));
@@ -340,7 +346,7 @@ namespace glance::core
                     0) ||
                 !WinHttpReceiveResponse(web_request.get(), nullptr))
             {
-                return { glance::contracts::NetworkDownloadStatus::network_error, {} };
+                return network_failure(L"WinHTTP error", GetLastError());
             }
 
             DWORD status_code{};
@@ -351,10 +357,13 @@ namespace glance::core
                     WINHTTP_HEADER_NAME_BY_INDEX,
                     &status_code,
                     &status_size,
-                    WINHTTP_NO_HEADER_INDEX) ||
-                status_code != 200)
+                    WINHTTP_NO_HEADER_INDEX))
             {
-                return { glance::contracts::NetworkDownloadStatus::network_error, {} };
+                return network_failure(L"WinHTTP error", GetLastError());
+            }
+            if (status_code != 200)
+            {
+                return network_failure(L"HTTP status", status_code);
             }
 
             FileHandle file(CreateFileW(
@@ -384,9 +393,10 @@ namespace glance::core
                         static_cast<DWORD>(buffer.size()),
                         &read))
                 {
+                    const auto read_error = GetLastError();
                     file.close();
                     std::filesystem::remove(partial_path, error);
-                    return { glance::contracts::NetworkDownloadStatus::network_error, {} };
+                    return network_failure(L"WinHTTP error", read_error);
                 }
                 if (read == 0)
                 {

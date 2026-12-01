@@ -20,7 +20,7 @@ namespace
     constexpr wchar_t shortcut_id[] = L"advanced-media-info";
     constexpr wchar_t hover_info_id[] = L"advanced-media-info";
     constexpr wchar_t archive_url[] =
-        L"https://www.gyan.dev/ffmpeg/builds/packages/ffmpeg-8.1.2-essentials_build.7z";
+        L"https://github.com/GyanD/codexffmpeg/releases/download/8.1.2/ffmpeg-8.1.2-essentials_build.7z";
     constexpr wchar_t archive_file_name[] = L"ffmpeg-8.1.2-essentials_build.7z";
     constexpr wchar_t archive_sha256[] =
         L"e25b682664025d49034c981afb4bae36238a40f29a3cc1c713ad9a8b5b3528f6";
