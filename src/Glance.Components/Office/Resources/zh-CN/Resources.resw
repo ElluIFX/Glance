@@ -13,11 +13,19 @@
 
   <data name="Component.DisplayName" xml:space="preserve"><value>Microsoft Office 预览</value></data>
   <data name="Status.Available" xml:space="preserve"><value>支持预览 Word、PowerPoint 与 Excel 文件</value></data>
-  <data name="Status.Unavailable" xml:space="preserve"><value>Office 预览处理器不可用</value></data>
-  <data name="Status.Partial" xml:space="preserve"><value>部分 Office 预览处理器不可用</value></data>
+  <data name="Status.Unavailable" xml:space="preserve"><value>无法预览 Office 文件</value></data>
+  <data name="Status.Partial" xml:space="preserve"><value>部分 Office 格式不可预览</value></data>
+  <data name="Status.NoDocHandler" xml:space="preserve"><value>DOC · 未检测到 Word 预览处理器</value></data>
+  <data name="Status.NoDocxHandler" xml:space="preserve"><value>DOCX · 未检测到 Word 预览处理器</value></data>
+  <data name="Status.NoXlsHandler" xml:space="preserve"><value>XLS · 未检测到 Excel 预览处理器</value></data>
+  <data name="Status.NoXlsxHandler" xml:space="preserve"><value>XLSX · 未检测到 Excel 预览处理器</value></data>
+  <data name="Status.NoPptHandler" xml:space="preserve"><value>PPT · 未检测到 PowerPoint 预览处理器</value></data>
+  <data name="Status.NoPptxHandler" xml:space="preserve"><value>PPTX · 未检测到 PowerPoint 预览处理器</value></data>
+  <data name="Status.NoWebView" xml:space="preserve"><value>缺少内置渲染所需的 WebView2 运行时</value></data>
+  <data name="Status.NoWebResources" xml:space="preserve"><value>内置预览资源缺失，请重新安装 Office 预览组件</value></data>
   <data name="Preview.Loading" xml:space="preserve"><value>正在加载 Office 文档...</value></data>
   <data name="Preview.ProtectedSourceNotice" xml:space="preserve"><value>正在预览被阻止的网络文件</value></data>
   <data name="ComponentMeta.Summary" xml:space="preserve"><value>预览 Office 文档</value></data>
   <data name="ComponentMeta.Capabilities" xml:space="preserve"><value>DOCX、PPTX、XLSX，以及系统预览处理器支持的 DOC、PPT、XLS</value></data>
-  <data name="ComponentMeta.Dependencies" xml:space="preserve"><value>WebView2 运行时；DOC、PPT、XLS 需要系统 Office 预览处理器</value></data>
+  <data name="ComponentMeta.Dependencies" xml:space="preserve"><value>DOCX、PPTX、XLSX 需要 WebView2 运行时或系统预览处理器。DOC、PPT、XLS 需要系统预览处理器</value></data>
 </root>

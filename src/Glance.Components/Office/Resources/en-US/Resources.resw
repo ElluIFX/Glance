@@ -13,11 +13,19 @@
 
   <data name="Component.DisplayName" xml:space="preserve"><value>Microsoft Office preview</value></data>
   <data name="Status.Available" xml:space="preserve"><value>Supports previewing Word, PowerPoint, and Excel files</value></data>
-  <data name="Status.Unavailable" xml:space="preserve"><value>Office preview handlers are unavailable</value></data>
-  <data name="Status.Partial" xml:space="preserve"><value>Some Office preview handlers are unavailable</value></data>
+  <data name="Status.Unavailable" xml:space="preserve"><value>Office files cannot be previewed</value></data>
+  <data name="Status.Partial" xml:space="preserve"><value>Some Office formats cannot be previewed</value></data>
+  <data name="Status.NoDocHandler" xml:space="preserve"><value>DOC · No Word preview handler registered</value></data>
+  <data name="Status.NoDocxHandler" xml:space="preserve"><value>DOCX · No Word preview handler registered</value></data>
+  <data name="Status.NoXlsHandler" xml:space="preserve"><value>XLS · No Excel preview handler registered</value></data>
+  <data name="Status.NoXlsxHandler" xml:space="preserve"><value>XLSX · No Excel preview handler registered</value></data>
+  <data name="Status.NoPptHandler" xml:space="preserve"><value>PPT · No PowerPoint preview handler registered</value></data>
+  <data name="Status.NoPptxHandler" xml:space="preserve"><value>PPTX · No PowerPoint preview handler registered</value></data>
+  <data name="Status.NoWebView" xml:space="preserve"><value>WebView2 Runtime is missing for built-in rendering</value></data>
+  <data name="Status.NoWebResources" xml:space="preserve"><value>Built-in preview resources are missing. Reinstall the Office preview component</value></data>
   <data name="Preview.Loading" xml:space="preserve"><value>Loading Office document...</value></data>
   <data name="Preview.ProtectedSourceNotice" xml:space="preserve"><value>Previewing a blocked network file</value></data>
   <data name="ComponentMeta.Summary" xml:space="preserve"><value>Preview Office documents</value></data>
   <data name="ComponentMeta.Capabilities" xml:space="preserve"><value>DOCX, PPTX, XLSX, plus DOC, PPT and XLS supported by a system preview handler</value></data>
-  <data name="ComponentMeta.Dependencies" xml:space="preserve"><value>WebView2 Runtime; DOC, PPT and XLS require a system Office preview handler</value></data>
+  <data name="ComponentMeta.Dependencies" xml:space="preserve"><value>DOCX, PPTX and XLSX require the WebView2 Runtime or a system preview handler. DOC, PPT and XLS require a system preview handler</value></data>
 </root>

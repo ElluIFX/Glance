@@ -50,6 +50,9 @@ namespace
     using glance::contracts::components::WebPreviewDescriptor;
     using glance::contracts::components::WebPreviewOptions;
     using glance::contracts::components::WebResourceAccessKind;
+    using glance::contracts::components::WebViewRuntimeApi;
+    using glance::contracts::components::webview_runtime_api_id;
+    using glance::contracts::components::webview_runtime_api_version;
 
     struct ComponentManifest
     {
@@ -244,6 +247,31 @@ namespace
         return valid_resource_key(key)
             ? glance::app::localize_component(component.id, key)
             : std::wstring{};
+    }
+
+    std::optional<std::wstring> localize_component_status_details(
+        const LoadedComponent& component,
+        std::wstring_view keys,
+        std::uint32_t key_count)
+    {
+        std::wstring detail;
+        for (std::uint32_t index = 0; index < key_count; ++index)
+        {
+            const auto end = keys.find(L'\0');
+            const auto key = keys.substr(0, end);
+            if (end == std::wstring_view::npos || (!key.empty() && !valid_resource_key(key)))
+            {
+                return std::nullopt;
+            }
+            const auto line = localize_component_key(component, key);
+            if (!line.empty())
+            {
+                if (!detail.empty()) detail += L'\n';
+                detail += line;
+            }
+            keys.remove_prefix(end + 1);
+        }
+        return detail;
     }
 
     void log_component_failure(
@@ -491,6 +519,14 @@ namespace
                     version <= glance::contracts::dependencies::host_api_version)
                 {
                     *result = const_cast<glance::contracts::dependencies::HostApi*>(&glance::app::dependencies::host_api());
+                    return TRUE;
+                }
+                if (id && IsEqualGUID(*id, webview_runtime_api_id) && version <= webview_runtime_api_version)
+                {
+                    static WebViewRuntimeApi runtime{ .is_available = []() noexcept -> BOOL {
+                        return glance::app::webview_runtime_available() ? TRUE : FALSE;
+                    } };
+                    *result = &runtime;
                     return TRUE;
                 }
                 return FALSE;
@@ -2080,11 +2116,10 @@ namespace glance::app
                     continue;
                 }
                 const auto display_name_key = bounded_string(status.display_name_key);
-                const auto detail_key = bounded_string(status.detail_key);
-                if (!display_name_key.has_value() ||
-                    !valid_resource_key(*display_name_key) ||
-                    !detail_key.has_value() ||
-                    (!detail_key->empty() && !valid_resource_key(*detail_key)))
+                const auto detail_key_count = status.size >= sizeof(status) ? status.detail_key_count : 1U;
+                auto detail = localize_component_status_details(
+                    *component, { status.detail_key, std::size(status.detail_key) }, detail_key_count);
+                if (!display_name_key || !valid_resource_key(*display_name_key) || !detail)
                 {
                     continue;
                 }
@@ -2097,20 +2132,17 @@ namespace glance::app
                 {
                     state = ComponentState::warning;
                 }
-                std::wstring detail = detail_key->empty()
-                    ? L""
-                    : localize_component_key(*component, *detail_key);
                 if (!component->active &&
                     component->dependency_failure != DependencyFailure::none)
                 {
                     state = ComponentState::error;
                     if (component->dependency_failure == DependencyFailure::cycle)
                     {
-                        detail = glance::app::localize(L"ComponentDependencyCycle");
+                        *detail = glance::app::localize(L"ComponentDependencyCycle");
                     }
                     else
                     {
-                        detail = glance::app::localize_format(
+                        *detail = glance::app::localize_format(
                             L"ComponentDependencyUnavailable",
                             { component->dependency_name });
                     }
@@ -2121,13 +2153,13 @@ namespace glance::app
                     !glance::app::webview_runtime_available())
                 {
                     state = ComponentState::error;
-                    detail = glance::app::localize(L"ComponentWebViewUnavailable");
+                    *detail = glance::app::localize(L"ComponentWebViewUnavailable");
                 }
                 statuses.push_back(ComponentStatus{
                     .id = component->id,
                     .display_name =
                         localize_component_key(*component, *display_name_key),
-                    .detail = std::move(detail),
+                    .detail = std::move(*detail),
                     .state = state,
                     .metadata = {localize_component_key(*component, component->metadata_keys[0]),
                         localize_component_key(*component, component->metadata_keys[1]),

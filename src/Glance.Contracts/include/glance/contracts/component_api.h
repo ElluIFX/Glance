@@ -41,6 +41,15 @@ namespace glance::contracts::components
         wchar_t capabilities_key[resource_key_capacity]{};
         wchar_t dependencies_key[resource_key_capacity]{};
     };
+    inline constexpr std::uint32_t webview_runtime_api_version = 1;
+    inline constexpr GUID webview_runtime_api_id{
+        0x689d8c1c, 0xc408, 0x4ba6, {0x9c, 0x88, 0x88, 0x41, 0x22, 0xd8, 0xa9, 0x45}};
+    struct WebViewRuntimeApi
+    {
+        std::uint32_t size{ sizeof(WebViewRuntimeApi) };
+        std::uint32_t version{ webview_runtime_api_version };
+        BOOL(WINAPI* is_available)() noexcept{};
+    };
     inline constexpr std::size_t web_resource_host_capacity = 64;
     inline constexpr std::size_t maximum_web_resource_mappings = 4;
     inline constexpr std::size_t maximum_web_localized_parameters = 8;
@@ -279,7 +288,9 @@ namespace glance::contracts::components
         std::uint32_t code{};
         std::uint64_t capability_mask{};
         wchar_t display_name_key[display_name_capacity]{};
+        // Contains detail_key_count consecutive null-terminated resource keys.
         wchar_t detail_key[status_detail_capacity]{};
+        std::uint32_t detail_key_count{ 1 };
     };
 
     struct ComponentLoadingTextResult

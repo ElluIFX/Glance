@@ -162,11 +162,6 @@ namespace
         {
             unload();
             std::error_code error;
-            const auto class_id = preview_handler_for_path(path);
-            if (!class_id.has_value())
-            {
-                return Status::handler_missing;
-            }
             if (parent == nullptr || !IsWindow(parent) ||
                 !std::filesystem::path(path).is_absolute() ||
                 !std::filesystem::is_regular_file(path, error))
@@ -180,9 +175,10 @@ namespace
 
             bounds_ = bounds;
             current_visuals_ = visuals;
+            auto web_status = Status::handler_missing;
             if (use_web && web_.available(path))
             {
-                const auto web_status = web_.open(path, parent, bounds, visuals, cancellation_event,
+                web_status = web_.open(path, parent, bounds, visuals, cancellation_event,
                     [this, path, parent, cancellation_event, extension = glance::components::preview_extension(path)] {
                         glance::components::FormatScope format(path.c_str(), extension.c_str());
                         const auto fallback_bounds = bounds_;
@@ -190,6 +186,12 @@ namespace
                         static_cast<void>(open(path, parent, fallback_bounds, fallback_visuals, cancellation_event, false));
                     });
                 if (web_status == Status::success || web_status == Status::cancelled) return web_status;
+            }
+
+            const auto class_id = preview_handler_for_path(path);
+            if (!class_id.has_value())
+            {
+                return web_status;
             }
 
             for (int attempt = 0; attempt != 2; ++attempt)

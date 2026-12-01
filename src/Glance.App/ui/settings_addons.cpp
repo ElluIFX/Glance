@@ -45,7 +45,12 @@ namespace
                                                                : Windows::UI::Color{255, 196, 43, 28}));
         std::wstring text(glance::app::localize(key));
         if (!detail.empty() && detail != text) text += L"\n" + std::wstring(detail);
-        ToolTipService::SetToolTip(icon, box_value(text));
+        TextBlock tooltip;
+        tooltip.Text(text);
+        tooltip.TextWrapping(TextWrapping::Wrap);
+        tooltip.MaxWidth(360);
+        ToolTipService::SetToolTip(icon, tooltip);
+        Automation::AutomationProperties::SetName(icon, text);
     }
 } // namespace
 

@@ -19,8 +19,6 @@ namespace
 {
     using namespace glance::contracts::components;
 
-    constexpr std::array office_extensions{
-        L".doc", L".docx", L".xls", L".xlsx", L".ppt", L".pptx" };
     constexpr wchar_t display_name_key[] = L"Component.DisplayName";
     constexpr wchar_t status_available_key[] = L"Status.Available";
     constexpr wchar_t status_unavailable_key[] = L"Status.Unavailable";
@@ -29,9 +27,15 @@ namespace
     constexpr wchar_t protected_source_notice_key[] =
         L"Preview.ProtectedSourceNotice";
 
+    const WebViewRuntimeApi* webview_runtime{};
     std::mutex preview_lease_mutex;
     std::unordered_map<std::uint64_t, std::filesystem::path> preview_leases;
     std::atomic_uint64_t next_preview_lease{ 1 };
+
+    bool webview_available() noexcept
+    {
+        return webview_runtime && webview_runtime->is_available();
+    }
 
     std::filesystem::path component_directory() noexcept
     {
@@ -147,10 +151,21 @@ namespace
             return FALSE;
         }
 
-        glance::app::initialize_office_availability();
-        for (const auto* extension : office_extensions)
+        void* service{};
+        if (registrar->query_host_interface &&
+            registrar->query_host_interface(&webview_runtime_api_id, webview_runtime_api_version, &service) && service)
         {
-            if (!registrar->register_extension(registrar->context, extension, GalleryMediaKind::none))
+            const auto* runtime = static_cast<const WebViewRuntimeApi*>(service);
+            if (runtime->size >= sizeof(WebViewRuntimeApi) &&
+                runtime->version >= webview_runtime_api_version && runtime->is_available)
+            {
+                webview_runtime = runtime;
+            }
+        }
+        glance::office::initialize_preview_availability(component_directory());
+        for (const auto& format : glance::office::preview_formats)
+        {
+            if (!registrar->register_extension(registrar->context, format.extension, GalleryMediaKind::none))
             {
                 return FALSE;
             }
@@ -182,24 +197,47 @@ namespace
             return FALSE;
         }
 
-        const auto mask = glance::app::office_available_components();
+        const auto availability = glance::office::preview_availability(webview_available());
         ComponentStatusResult status;
-        status.severity = mask == glance::app::office_all_components
+        for (std::size_t index = 0; index < glance::office::preview_formats.size(); ++index)
+        {
+            if (availability.supports(index)) status.capability_mask |= 1ULL << index;
+        }
+        const auto mask = status.capability_mask;
+        status.severity = mask == glance::office::all_preview_formats
             ? HealthSeverity::healthy
             : HealthSeverity::warning;
-        status.capability_mask = mask;
         if (!glance::components::copy_resource_key(
                 display_name_key,
                 status.display_name_key))
         {
             return FALSE;
         }
-        const wchar_t* detail_key = mask == glance::app::office_all_components
+        const wchar_t* detail_key = mask == glance::office::all_preview_formats
             ? status_available_key
             : mask == 0 ? status_unavailable_key : status_partial_key;
-        if (!glance::components::copy_resource_key(detail_key, status.detail_key))
+        std::size_t detail_length{};
+        status.detail_key_count = 0;
+        const auto append_detail = [&status, &detail_length](std::wstring_view key) noexcept {
+            if (detail_length + key.size() >= std::size(status.detail_key)) return false;
+            std::ranges::copy(key, status.detail_key + detail_length);
+            detail_length += key.size() + 1;
+            ++status.detail_key_count;
+            return true;
+        };
+        if (!append_detail(detail_key)) return FALSE;
+        bool modern_format_missing{};
+        for (std::size_t index = 0; index < glance::office::preview_formats.size(); ++index)
         {
-            return FALSE;
+            if (availability.supports(index)) continue;
+            const auto& format = glance::office::preview_formats[index];
+            if (!append_detail(format.missing_handler_key)) return FALSE;
+            modern_format_missing |= format.supports_web_preview;
+        }
+        if (modern_format_missing)
+        {
+            if (!availability.webview_runtime && !append_detail(L"Status.NoWebView")) return FALSE;
+            if (!availability.web_resources && !append_detail(L"Status.NoWebResources")) return FALSE;
         }
         *result = status;
         return TRUE;
@@ -225,7 +263,7 @@ namespace
 
     BOOL WINAPI can_preview(const wchar_t* path) noexcept
     {
-        return path != nullptr && glance::app::office_preview_available(path);
+        return path != nullptr && glance::office::preview_available(path, webview_available());
     }
 
     PrepareStatus prepare_preview_impl(
@@ -241,10 +279,9 @@ namespace
         {
             const std::filesystem::path source(path);
             std::error_code error;
-            const auto value = source.wstring();
             if (!source.is_absolute() ||
                 !std::filesystem::is_regular_file(source, error) ||
-                !glance::app::office_preview_available(value))
+                !can_preview(path))
             {
                 return PrepareStatus::unavailable;
             }
