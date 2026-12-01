@@ -4,6 +4,13 @@ All notable changes to Glance are documented in this file.
 
 The project uses date-based versions in `YYYY.MM.DD[.revision]` format.
 
+## [2026.12.02] - 2026-12-02
+
+### Fixed
+
+- Restore FFmpeg and FFprobe downloads by using versioned upstream release archives.
+- Use WebView2 to preview DOCX, XLSX, and PPTX when system preview handlers are unavailable. Show affected formats and missing dependencies in Add-ons.
+
 ## [2026.10.11] - 2026-10-11
 
 ### Added
