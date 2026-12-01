@@ -157,8 +157,7 @@ namespace
             HWND parent,
             const RECT& bounds,
             const PreviewVisuals& visuals,
-            HANDLE cancellation_event,
-            bool use_web = true)
+            HANDLE cancellation_event)
         {
             unload();
             std::error_code error;
@@ -168,37 +167,18 @@ namespace
             {
                 return Status::invalid_request;
             }
-            if (WaitForSingleObject(cancellation_event, 0) == WAIT_OBJECT_0)
+            const auto cancelled = [cancellation_event] {
+                return WaitForSingleObject(cancellation_event, 0) == WAIT_OBJECT_0;
+            };
+            if (cancelled())
             {
                 return Status::cancelled;
             }
 
-            bounds_ = bounds;
-            current_visuals_ = visuals;
-            auto web_status = Status::handler_missing;
-            if (use_web && web_.available(path))
-            {
-                web_status = web_.open(path, parent, bounds, visuals, cancellation_event,
-                    [this, path, parent, cancellation_event, extension = glance::components::preview_extension(path)] {
-                        glance::components::FormatScope format(path.c_str(), extension.c_str());
-                        const auto fallback_bounds = bounds_;
-                        const auto fallback_visuals = current_visuals_;
-                        static_cast<void>(open(path, parent, fallback_bounds, fallback_visuals, cancellation_event, false));
-                    });
-                if (web_status == Status::success || web_status == Status::cancelled) return web_status;
-            }
-
             const auto class_id = preview_handler_for_path(path);
-            if (!class_id.has_value())
+            auto system_status = Status::handler_missing;
+            for (int attempt = 0; class_id && attempt != 2; ++attempt)
             {
-                return web_status;
-            }
-
-            for (int attempt = 0; attempt != 2; ++attempt)
-            {
-                const auto cancelled = [cancellation_event] {
-                    return WaitForSingleObject(cancellation_event, 0) == WAIT_OBJECT_0;
-                };
                 if (cancelled()) return Status::cancelled;
                 winrt::com_ptr<IPreviewHandler> handler;
                 HRESULT status = CoCreateInstance(
@@ -207,7 +187,7 @@ namespace
                     CLSCTX_INPROC_SERVER | CLSCTX_LOCAL_SERVER,
                     __uuidof(IPreviewHandler),
                     handler.put_void());
-                Status failure = Status::handler_creation_failed;
+                system_status = Status::handler_creation_failed;
                 if (cancelled()) return Status::cancelled;
                 if (SUCCEEDED(status))
                 {
@@ -215,7 +195,7 @@ namespace
                     status = initialize == nullptr
                         ? E_NOINTERFACE
                         : initialize->Initialize(path.c_str(), STGM_READ);
-                    failure = Status::initialization_failed;
+                    system_status = Status::initialization_failed;
                 }
                 if (cancelled()) status = HRESULT_FROM_WIN32(ERROR_CANCELLED);
 
@@ -240,17 +220,17 @@ namespace
                             static_cast<COLORREF>(visuals.text_color)));
                     }
                     status = handler->SetWindow(parent, &bounds);
-                    failure = Status::window_binding_failed;
+                    system_status = Status::window_binding_failed;
                 }
                 if (cancelled()) status = HRESULT_FROM_WIN32(ERROR_CANCELLED);
                 if (SUCCEEDED(status))
                 {
                     status = handler->DoPreview();
-                    failure = Status::preview_failed;
+                    system_status = Status::preview_failed;
                 }
                 if (SUCCEEDED(status))
                 {
-                    if (WaitForSingleObject(cancellation_event, 0) == WAIT_OBJECT_0)
+                    if (cancelled())
                     {
                         static_cast<void>(handler->Unload());
                         if (site != nullptr)
@@ -280,12 +260,20 @@ namespace
                 {
                     return Status::cancelled;
                 }
-                if (attempt != 0)
-                {
-                    return failure;
-                }
             }
-            return Status::open_failed;
+
+            const bool web_available = web_.available(path);
+            if (cancelled()) return Status::cancelled;
+            if (!web_available) return system_status;
+
+            const auto web_status = web_.open(path, parent, bounds, visuals, cancellation_event,
+                [this] { web_.close(); });
+            if (web_status == Status::success || web_status == Status::cancelled ||
+                system_status == Status::handler_missing)
+            {
+                return web_status;
+            }
+            return system_status;
         }
 
         ContentSize content_size() const noexcept
@@ -295,7 +283,7 @@ namespace
 
         Status resize(const RECT& bounds)
         {
-            if (web_.active()) { bounds_ = bounds; web_.resize(bounds); return Status::success; }
+            if (web_.active()) { web_.resize(bounds); return Status::success; }
             if (handler_ == nullptr)
             {
                 return Status::invalid_request;
@@ -308,7 +296,6 @@ namespace
 
         Status set_visuals(const PreviewVisuals& visuals)
         {
-            current_visuals_ = visuals;
             if (web_.active()) { web_.set_visuals(visuals); return Status::success; }
             if (handler_ == nullptr)
             {
@@ -357,7 +344,6 @@ namespace
         winrt::com_ptr<IPreviewHandlerVisuals> visuals_;
         winrt::com_ptr<PreviewHandlerFrame> frame_;
         RECT bounds_{};
-        PreviewVisuals current_visuals_{};
     };
 
     struct QueuedRequest
