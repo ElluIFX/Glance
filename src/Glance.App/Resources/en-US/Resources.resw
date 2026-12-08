@@ -123,6 +123,9 @@
   <data name="LaunchTitle.Text" xml:space="preserve"><value>Launch at sign-in</value></data>
   <data name="LaunchEnabledDescription.Text" xml:space="preserve"><value>Start Glance automatically when you sign in to Windows</value></data>
   <data name="LaunchDisabledDescription.Text" xml:space="preserve"><value>Start Glance manually after signing in to Windows</value></data>
+  <data name="AutomaticElevationLabel.Text" xml:space="preserve"><value>Automatic elevation</value></data>
+  <data name="AutomaticElevationEnabledDescription.Text" xml:space="preserve"><value>Request administrator privileges automatically when Glance starts</value></data>
+  <data name="AutomaticElevationDisabledDescription.Text" xml:space="preserve"><value>Start Glance with standard privileges</value></data>
   <data name="FooterPageTitle.Text" xml:space="preserve"><value>Footer</value></data>
   <data name="FooterPageDescription.Text" xml:space="preserve"><value>Preview metadata and path copying</value></data>
   <data name="FooterFieldsLabel.Text" xml:space="preserve"><value>Displayed fields</value></data>
@@ -432,6 +435,8 @@
   <data name="JsonNodeCopyUnavailable" xml:space="preserve"><value>The JSON node is not ready to copy</value></data>
   <data name="JsonNodeCopyFailed" xml:space="preserve"><value>Could not copy JSON node</value></data>
   <data name="RepairCoreAccessButton.Content" xml:space="preserve"><value>Enable / repair</value></data>
+  <data name="ElevateCoreButton.Content" xml:space="preserve"><value>Elevate</value></data>
+  <data name="CoreElevationFailed" xml:space="preserve"><value>Could not obtain administrator privileges</value></data>
   <data name="CoreAccessUnsafeLocation" xml:space="preserve"><value>Install Glance in a protected folder such as Program Files, then enable administrator access</value></data>
   <data name="CoreAccessAdministratorRequired" xml:space="preserve"><value>Installing the access service requires administrator approval</value></data>
   <data name="CoreAccessRepairFailed" xml:space="preserve"><value>Administrator access could not be enabled · Check the access service or repair the installation</value></data>

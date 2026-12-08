@@ -91,6 +91,9 @@ namespace winrt::Glance::App::implementation
         void LaunchAtSignInToggle_Toggled(
             IInspectable const&,
             Microsoft::UI::Xaml::RoutedEventArgs const&);
+        void AutomaticElevationToggle_Toggled(
+            IInspectable const&,
+            Microsoft::UI::Xaml::RoutedEventArgs const&);
         void AutomaticUpdateCheckToggle_Toggled(
             IInspectable const&,
             Microsoft::UI::Xaml::RoutedEventArgs const&);
@@ -221,6 +224,7 @@ namespace winrt::Glance::App::implementation
         Microsoft::UI::Xaml::Controls::ToggleSwitch AcrylicMaterialToggle() { return settings_registry_.control(L"AcrylicMaterialToggle").as<Microsoft::UI::Xaml::Controls::ToggleSwitch>(); }
         Microsoft::UI::Xaml::Controls::Slider AcrylicOpacitySlider() { return settings_registry_.control(L"AcrylicOpacitySlider").as<Microsoft::UI::Xaml::Controls::Slider>(); }
         Microsoft::UI::Xaml::Controls::ToggleSwitch LaunchAtSignInToggle() { return settings_registry_.control(L"LaunchAtSignInToggle").as<Microsoft::UI::Xaml::Controls::ToggleSwitch>(); }
+        Microsoft::UI::Xaml::Controls::ToggleSwitch AutomaticElevationToggle() { return settings_registry_.control(L"AutomaticElevationToggle").as<Microsoft::UI::Xaml::Controls::ToggleSwitch>(); }
         Microsoft::UI::Xaml::Controls::ToggleSwitch AutomaticUpdateCheckToggle() { return settings_registry_.control(L"AutomaticUpdateCheckToggle").as<Microsoft::UI::Xaml::Controls::ToggleSwitch>(); }
         Microsoft::UI::Xaml::Controls::ComboBox UpdateCheckFrequencyComboBox() { return settings_registry_.control(L"UpdateCheckFrequencyComboBox").as<Microsoft::UI::Xaml::Controls::ComboBox>(); }
         Microsoft::UI::Xaml::Controls::ComboBoxItem UpdateFrequencyHourlyItem() { return settings_registry_.control(L"UpdateFrequencyHourlyItem").as<Microsoft::UI::Xaml::Controls::ComboBoxItem>(); }

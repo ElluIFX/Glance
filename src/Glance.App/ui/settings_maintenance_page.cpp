@@ -242,8 +242,10 @@ namespace winrt::Glance::App::implementation
                     if (const auto self = weak.get())
                         self->RepairCoreAccessButton_Click(sender, args);
                 });
-                settings_registry_.bind_text(L"RepairCoreAccessButton", L"RepairCoreAccessButton.Content", true);
-                RepairCoreAccessButton().Content(box_value(glance::app::localize(L"RepairCoreAccessButton.Content")));
+                const auto button_key = glance::contracts::storage::portable
+                    ? L"ElevateCoreButton.Content" : L"RepairCoreAccessButton.Content";
+                settings_registry_.bind_text(L"RepairCoreAccessButton", button_key, true);
+                RepairCoreAccessButton().Content(box_value(glance::app::localize(button_key)));
                 return control;
             };
             settings_registry_.bind_factory(L"RepairCoreAccessButton", [this] {
@@ -437,7 +439,8 @@ namespace winrt::Glance::App::implementation
         const bool administrator_access = Application::Current().as<implementation::App>()->HasAdministratorAccess();
         set_status_indicator(AdministratorAccessStatusIcon(), AdministratorAccessStatusText(), administrator_access,
                              L"AdministratorAccessAvailable", L"AdministratorAccessUnavailable");
-        RepairCoreAccessButton().Visibility(administrator_access ? Visibility::Collapsed : Visibility::Visible);
+        RepairCoreAccessButton().Visibility(administrator_access || glance::app::current_process_is_elevated()
+                                               ? Visibility::Collapsed : Visibility::Visible);
         if constexpr (glance::contracts::storage::portable)
             settings_registry_.refresh_item(L"MigrateInstalledData");
     }
@@ -576,7 +579,7 @@ namespace winrt::Glance::App::implementation
             const auto key = result == glance::app::CoreAccessResult::unsafe_location ? L"CoreAccessUnsafeLocation"
                              : result == glance::app::CoreAccessResult::administrator_required
                                  ? L"CoreAccessAdministratorRequired"
-                                 : L"CoreAccessRepairFailed";
+                                 : glance::contracts::storage::portable ? L"CoreElevationFailed" : L"CoreAccessRepairFailed";
             dialog.Content(box_value(glance::app::localize(key)));
             dialog.CloseButtonText(glance::app::localize(L"OK"));
             co_await dialog.ShowAsync();

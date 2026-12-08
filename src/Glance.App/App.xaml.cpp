@@ -1,6 +1,7 @@
 #include "pch.h"
 #include "glance/contracts/maintenance.h"
 #include "App.xaml.h"
+#include "access_setup.h"
 #include "appearance_preferences.h"
 #include "localization.h"
 #include "MainWindow.xaml.h"
@@ -529,7 +530,9 @@ namespace winrt::Glance::App::implementation
         const auto lifetime = get_strong();
         const apartment_context ui;
         const bool portable = glance::contracts::access::installation_mode() == glance::contracts::access::InstallationMode::portable;
-        const bool try_elevation = (portable || portable_elevation_requested_) && !portable_elevation_attempted_;
+        const bool try_elevation = portable && !glance::app::current_process_is_elevated() &&
+            !portable_elevation_attempted_ &&
+            (portable_elevation_requested_ || glance::app::automatic_elevation_enabled());
         if (try_elevation) portable_elevation_attempted_ = true;
         portable_elevation_requested_ = false;
         const auto core_path = executable_directory() / L"Glance.Core.exe";
@@ -603,7 +606,7 @@ namespace winrt::Glance::App::implementation
                     core_connection_grace_until_ms_ = GetTickCount64() + glance::contracts::process_watchdog_connect_grace_ms;
                 }
             }
-            glance::contracts::log_event(elevated_started ? L"Portable Core started through elevation." : L"Core using ordinary process launch.");
+            glance::contracts::log_event(elevated_started ? L"Portable Core started through elevation." : L"Core started with inherited process permissions.");
         }
         catch (...) {}
         co_await ui;

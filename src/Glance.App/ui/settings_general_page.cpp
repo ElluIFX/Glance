@@ -2,6 +2,7 @@
 #include <winrt/Microsoft.UI.Xaml.Markup.h>
 #include "SettingsWindow.xaml.h"
 #include "App.xaml.h"
+#include "access_setup.h"
 #include "appearance_preferences.h"
 #include "component_loader.h"
 #include "dependencies/dependency_service.h"
@@ -16,6 +17,7 @@
 #include "webview_availability.h"
 #include "window_size_store.h"
 #include "glance/contracts/diagnostics.h"
+#include "glance/contracts/storage.h"
 #include "../../version.h"
 
 #include <microsoft.ui.xaml.window.h>
@@ -326,6 +328,35 @@ namespace winrt::Glance::App::implementation
             });
             settings_registry_.register_item(std::move(definition));
         }
+        if constexpr (glance::contracts::storage::portable)
+        {
+            glance::app::SettingsItemDefinition definition;
+            definition.id = L"AutomaticElevationLabel";
+            definition.parent = L"StartupGroupTitle";
+            definition.name_key = L"AutomaticElevationLabel.Text";
+            definition.visible = [] { return !glance::app::current_process_is_elevated(); };
+            definition.description = [this] {
+                return glance::app::SettingsText{AutomaticElevationToggle().IsOn()
+                                                     ? L"AutomaticElevationEnabledDescription.Text"
+                                                     : L"AutomaticElevationDisabledDescription.Text",
+                                                 {}};
+            };
+            definition.create_control = [this] {
+                auto control = glance::app::make_settings_toggle();
+                settings_registry_.bind(L"AutomaticElevationToggle", control);
+                const auto weak = get_weak();
+                control.Toggled([weak](auto const &sender, auto const &args) {
+                    if (const auto self = weak.get())
+                        self->AutomaticElevationToggle_Toggled(sender, args);
+                });
+                return control;
+            };
+            settings_registry_.bind_factory(L"AutomaticElevationToggle", [this] {
+                settings_registry_.item(L"AutomaticElevationLabel");
+                return settings_registry_.control(L"AutomaticElevationToggle");
+            });
+            settings_registry_.register_item(std::move(definition));
+        }
         settings_registry_.register_section({L"UpdateGroupTitle", L"general", L"UpdateGroupTitle.Text", {}});
         {
             glance::app::SettingsItemDefinition definition;
@@ -449,6 +480,16 @@ namespace winrt::Glance::App::implementation
         {
             set_launch_at_sign_in(LaunchAtSignInToggle().IsOn());
         }
+    }
+
+    void SettingsWindow::AutomaticElevationToggle_Toggled(IInspectable const &, RoutedEventArgs const &)
+    {
+        if (initializing_) return;
+        static_cast<void>(glance::app::set_automatic_elevation(AutomaticElevationToggle().IsOn()));
+        initializing_ = true;
+        AutomaticElevationToggle().IsOn(glance::app::automatic_elevation_enabled());
+        initializing_ = false;
+        settings_registry_.refresh_item(L"AutomaticElevationLabel");
     }
 
     void SettingsWindow::AutomaticUpdateCheckToggle_Toggled(IInspectable const &, RoutedEventArgs const &)

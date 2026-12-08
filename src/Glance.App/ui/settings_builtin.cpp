@@ -64,8 +64,6 @@ namespace winrt::Glance::App::implementation
         if (settings_registry_.page_created(L"window"))
             AutoFitIgnoredExtensionsTextBox().PlaceholderText(
                 glance::app::localize(L"AutoFitIgnoredExtensionsTextBox.PlaceholderText"));
-        if (settings_registry_.page_created(L"maintenance"))
-            RepairCoreAccessButton().Content(box_value(glance::app::localize(L"RepairCoreAccessButton.Content")));
         refresh_diagnostic_bundle_status();
         set_text(AboutPageTitle(), L"AboutPageTitle.Text");
         set_text(AboutPageDescription(), L"AboutPageDescription.Text");
@@ -110,6 +108,8 @@ namespace winrt::Glance::App::implementation
                 AcrylicMaterialToggle().IsOn(appearance_preferences_.acrylic_enabled);
             }
             LaunchAtSignInToggle().IsOn(launch_at_sign_in_enabled());
+            if constexpr (glance::contracts::storage::portable)
+                AutomaticElevationToggle().IsOn(glance::app::automatic_elevation_enabled());
             AutomaticUpdateCheckToggle().IsOn(update_preferences_.automatic_check_enabled);
             UpdateCheckFrequencyComboBox().SelectedIndex(static_cast<int>(update_preferences_.frequency));
         }

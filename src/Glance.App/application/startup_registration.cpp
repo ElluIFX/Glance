@@ -12,6 +12,9 @@ namespace
 {
     const glance::app::RegisterPublicSettings public_settings{
         { L"Startup/LaunchAtSignIn", L"boolean", L"0", 0, 1, L"" },
+#if GLANCE_PORTABLE
+        { L"Startup/AutomaticElevationEnabled", L"boolean", L"0", 0, 1, L"", L"next_launch" },
+#endif
         { L"Diagnostics/Enabled", L"boolean", L"0", 0, 1, L"" },
     };
     constexpr wchar_t run_key_path[] = L"Software\\Microsoft\\Windows\\CurrentVersion\\Run";
@@ -152,6 +155,25 @@ namespace
 
 namespace glance::app
 {
+    bool automatic_elevation_enabled() noexcept
+    {
+        return contracts::storage::portable &&
+            read_public_dword(L"Software\\Glance\\Startup", L"AutomaticElevationEnabled", 0) != 0;
+    }
+
+    bool set_automatic_elevation(bool enabled) noexcept
+    {
+        if constexpr (!contracts::storage::portable) return false;
+        try
+        {
+            contracts::storage::Batch settings(L"Software\\Glance\\Startup");
+            const DWORD value = enabled ? 1U : 0U;
+            settings.set(L"AutomaticElevationEnabled", REG_DWORD, &value, sizeof(value));
+            return settings.commit() == ERROR_SUCCESS;
+        }
+        catch (...) { return false; }
+    }
+
     bool launch_at_sign_in_enabled() noexcept
     {
         try

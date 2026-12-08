@@ -123,6 +123,9 @@
   <data name="LaunchTitle.Text" xml:space="preserve"><value>登录时启动</value></data>
   <data name="LaunchEnabledDescription.Text" xml:space="preserve"><value>登录 Windows 时自动启动 Glance</value></data>
   <data name="LaunchDisabledDescription.Text" xml:space="preserve"><value>登录 Windows 后手动启动 Glance</value></data>
+  <data name="AutomaticElevationLabel.Text" xml:space="preserve"><value>自动提权</value></data>
+  <data name="AutomaticElevationEnabledDescription.Text" xml:space="preserve"><value>启动 Glance 时自动请求管理员权限</value></data>
+  <data name="AutomaticElevationDisabledDescription.Text" xml:space="preserve"><value>启动 Glance 时使用普通权限</value></data>
   <data name="FooterPageTitle.Text" xml:space="preserve"><value>底栏</value></data>
   <data name="FooterPageDescription.Text" xml:space="preserve"><value>预览元数据和路径复制</value></data>
   <data name="FooterFieldsLabel.Text" xml:space="preserve"><value>显示字段</value></data>
@@ -432,6 +435,8 @@
   <data name="JsonNodeCopyUnavailable" xml:space="preserve"><value>JSON 节点尚未准备好复制</value></data>
   <data name="JsonNodeCopyFailed" xml:space="preserve"><value>无法复制 JSON 节点</value></data>
   <data name="RepairCoreAccessButton.Content" xml:space="preserve"><value>启用／修复</value></data>
+  <data name="ElevateCoreButton.Content" xml:space="preserve"><value>提权</value></data>
+  <data name="CoreElevationFailed" xml:space="preserve"><value>获取管理员权限失败</value></data>
   <data name="CoreAccessUnsafeLocation" xml:space="preserve"><value>请将 Glance 安装到 Program Files 等受保护目录，再启用管理员权限</value></data>
   <data name="CoreAccessAdministratorRequired" xml:space="preserve"><value>安装权限服务需要管理员授权</value></data>
   <data name="CoreAccessRepairFailed" xml:space="preserve"><value>启用管理员权限失败 · 请检查权限服务或修复安装</value></data>

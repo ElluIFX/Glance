@@ -5,6 +5,17 @@
 
 namespace glance::app
 {
+    bool current_process_is_elevated() noexcept
+    {
+        HANDLE raw_token{};
+        if (!OpenProcessToken(GetCurrentProcess(), TOKEN_QUERY, &raw_token)) return false;
+        winrt::handle token(raw_token);
+        TOKEN_ELEVATION elevation{};
+        DWORD size{};
+        return GetTokenInformation(token.get(), TokenElevation, &elevation, sizeof(elevation), &size) &&
+            elevation.TokenIsElevated != 0;
+    }
+
     CoreAccessResult repair_access_service(HWND owner) noexcept
     {
         try
