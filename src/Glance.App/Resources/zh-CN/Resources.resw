@@ -582,8 +582,8 @@
   <data name="AddonMetadataShow" xml:space="preserve"><value>查看附加资料</value></data>
   <data name="CsvPreviewSectionTitle.Text" xml:space="preserve"><value>CSV 预览</value></data>
   <data name="CsvDefaultTableLabel.Text" xml:space="preserve"><value>默认预览结构化视图</value></data>
-  <data name="CsvDefaultTableEnabledDescription.Text" xml:space="preserve"><value>以表格方式打开 CSV 文件，可调整列宽和行高</value></data>
-  <data name="CsvDefaultTableDisabledDescription.Text" xml:space="preserve"><value>以原文方式打开 CSV 文件，可通过底栏切换表格视图</value></data>
+  <data name="CsvDefaultTableEnabledDescription.Text" xml:space="preserve"><value>打开 CSV 文件时显示结构化视图</value></data>
+  <data name="CsvDefaultTableDisabledDescription.Text" xml:space="preserve"><value>打开 CSV 文件时显示原始文本</value></data>
   <data name="CsvTableButton" xml:space="preserve"><value>表格</value></data>
   <data name="CsvStatistics" xml:space="preserve"><value>{0} 行 · {1} 列</value></data>
   <data name="CsvStatisticsLoading" xml:space="preserve"><value>{0} 行 · {1} 列 · 加载中...</value></data>

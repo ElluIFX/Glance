@@ -582,8 +582,8 @@
   <data name="AddonMetadataShow" xml:space="preserve"><value>View add-on information</value></data>
   <data name="CsvPreviewSectionTitle.Text" xml:space="preserve"><value>CSV preview</value></data>
   <data name="CsvDefaultTableLabel.Text" xml:space="preserve"><value>Show structured view by default</value></data>
-  <data name="CsvDefaultTableEnabledDescription.Text" xml:space="preserve"><value>Open CSV files as tables with resizable columns and rows</value></data>
-  <data name="CsvDefaultTableDisabledDescription.Text" xml:space="preserve"><value>Open CSV files as text, with the table view available in the status bar</value></data>
+  <data name="CsvDefaultTableEnabledDescription.Text" xml:space="preserve"><value>Open CSV files in structured view</value></data>
+  <data name="CsvDefaultTableDisabledDescription.Text" xml:space="preserve"><value>Open CSV files as raw text</value></data>
   <data name="CsvTableButton" xml:space="preserve"><value>Table</value></data>
   <data name="CsvStatistics" xml:space="preserve"><value>{0} rows · {1} columns</value></data>
   <data name="CsvStatisticsLoading" xml:space="preserve"><value>{0} rows · {1} columns · Loading...</value></data>
