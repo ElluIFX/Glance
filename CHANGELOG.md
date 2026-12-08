@@ -4,6 +4,15 @@ All notable changes to Glance are documented in this file.
 
 The project uses date-based versions in `YYYY.MM.DD[.revision]` format.
 
+## [2026.12.09] - 2026-12-09
+
+### Changed
+
+- Start portable builds with standard privileges by default to avoid automatic UAC prompts on launch.
+- Allow manual elevation from Maintenance and add an opt-in automatic elevation setting under General > Startup.
+- Inherit administrator privileges when launched elevated and hide redundant elevation controls.
+- Align CSV preview option descriptions with other document preview settings.
+
 ## [2026.12.02.1] - 2026-12-02
 
 ### Fixed
